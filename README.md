@@ -1,4 +1,4 @@
-﻿# scqm
+# scqm
 
 Standalone Lean 4 package for the self-correcting quantum memory (SCQM) formalization.
 
@@ -22,7 +22,7 @@ The lightweight reviewer-facing target is:
 - `lake`
 - network access on first build so Lake can fetch `mathlib4`
 
-## Build
+## Quick build
 
 From the repository root:
 
@@ -39,6 +39,35 @@ lake build quantum_memory.SelfCorrectingQMConsolidated
 To build all modules in this extracted package:
 
 ```bash
+lake build QuantumMemory
+```
+
+## Debian / WSL2 test workflow
+
+This repository is intended to be tested from a Linux filesystem, especially under Debian or WSL2, rather than directly from `/mnt/c`.
+
+### Debian
+
+```bash
+git clone https://github.com/JohnnyTeutonic/scqm.git
+cd scqm
+lake build quantum_memory.FractalReviewerEntry
+```
+
+### WSL2
+
+Copy the repository into your Linux home directory, then build there:
+
+```bash
+cp -r /mnt/c/Users/jonat/OneDrive/Documents/scqm ~/scqm
+cd ~/scqm
+lake build quantum_memory.FractalReviewerEntry
+```
+
+If you want to build the full extracted package in WSL2:
+
+```bash
+cd ~/scqm
 lake build QuantumMemory
 ```
 
