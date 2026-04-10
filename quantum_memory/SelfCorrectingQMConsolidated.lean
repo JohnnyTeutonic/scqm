@@ -4,7 +4,7 @@
   
   A comprehensive formalization of the 3D SCQM open problem using the
   N-Partite impossibility framework.
-
+  
   Repository: https://github.com/JohnnyTeutonic/scqm
   Build instructions: see README.md in the repository root.
   
@@ -21,12 +21,12 @@
   - P1: Local passive Hamiltonian (structural property)
   - P2: Diverging lifetime at finite T (dynamical property)
   - Energy barrier as a separate quantitative witness
-  - Free-energy barrier Î”F = Î”E - TÎ”S (the true obstruction)
+  - Free-energy barrier ΔF = ΔE - TΔS (the true obstruction)
   
   This separation aligns with 2024-2025 layer-code literature which explicitly
-  warns that "diverging barrier" â‰  "diverging lifetime" automatically.
+  warns that "diverging barrier" ≠ "diverging lifetime" automatically.
   
-  PATTERN: N-Partite (n=4) â€” "At most 3 of 4 properties"
+  PATTERN: N-Partite (n=4) — "At most 3 of 4 properties"
   
   THE FOUR PROPERTIES (Research-Standard Separation):
   
@@ -36,32 +36,32 @@
   
   P2: DIVERGING LIFETIME AT FINITE T
       Under Davies/Glauber dynamics at temperature T > 0, 
-      memory time Ï„(L,T) â†’ âˆž as L â†’ âˆž. (Dynamical property)
+      memory time τ(L,T) → ∞ as L → ∞. (Dynamical property)
   
   P3: 3D LOCALITY
       Hamiltonian defined on a 3D lattice with bounded-degree locality.
       (Geometric constraint)
   
   P4: SCALABILITY
-      Logical qubit count k(L) â‰¥ 1 for all large L, or k(L) grows.
+      Logical qubit count k(L) ≥ 1 for all large L, or k(L) grows.
       (Information-theoretic property)
   
   LADDER OF RESULTS:
   
-  Level 0 (PROVEN): 2D â†’ constant barrier (Bravyi-Terhal 2009)
-  Level 1 (PROVEN): 3D TI â†’ at most log barrier (Haah et al)
-  Level 2 (CONJECTURED): Log barrier â†’ bounded lifetime (Attack Vector A)
+  Level 0 (PROVEN): 2D → constant barrier (Bravyi-Terhal 2009)
+  Level 1 (PROVEN): 3D TI → at most log barrier (Haah et al)
+  Level 2 (CONJECTURED): Log barrier → bounded lifetime (Attack Vector A)
   Level 3 (CONJECTURED): Strings vs fractals dichotomy
-  Level 4 (CONJECTURED): Full P1âˆ§P2âˆ§P3âˆ§P4 impossibility
+  Level 4 (CONJECTURED): Full P1∧P2∧P3∧P4 impossibility
   
   ATTACK VECTOR A (The Critical Path):
-  Prove: If 3D local Hamiltonian has Î”E(L) â‰¤ C log L,
-         then Ï„(L,T) â‰¤ poly(L) at any fixed T > 0.
+  Prove: If 3D local Hamiltonian has ΔE(L) ≤ C log L,
+         then τ(L,T) ≤ poly(L) at any fixed T > 0.
   
   This requires: Davies generators, Log-Sobolev inequalities,
                  free-energy landscape analysis, Markov chain comparison.
   
-  STATUS: Conjecture formalization â€” structure is complete,
+  STATUS: Conjecture formalization — structure is complete,
           mathematical content awaits proof/refutation.
   
   Author: Jonathan Reich
@@ -83,28 +83,28 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Order.Filter.AtTopBot.Archimedean
 import Mathlib.Order.Filter.AtTopBot.Field
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 1: FRAMEWORK DEFINITIONS
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 structure NPartiteProperty (C : Type) where
   property_name : String
-  holds : C â†’ Prop
+  holds : C → Prop
 
 structure NPStruct (C : Type) (n : Nat) where
-  properties : Fin n â†’ NPartiteProperty C
-  impossibility : âˆ€ c : C, (âˆ€ i : Fin n, (properties i).holds c) â†’ False
+  properties : Fin n → NPartiteProperty C
+  impossibility : ∀ c : C, (∀ i : Fin n, (properties i).holds c) → False
 
 inductive NPartiteQuotient where
   | feasible_subsets   -- Any proper subset of n properties can hold
-  | infeasible_all_n   -- All n properties together â†’ contradiction
+  | infeasible_all_n   -- All n properties together → contradiction
   deriving DecidableEq, Repr
 
 namespace SelfCorrectingQM
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 2: THERMAL DYNAMICS MODEL
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- Abstract thermal dynamics model -/
 inductive ThermalDynamics where
@@ -116,49 +116,49 @@ inductive ThermalDynamics where
 
 /-- Barrier growth rate classification -/
 inductive BarrierGrowth where
-  | constant     -- O(1) â€” Bravyi-Terhal 2D regime
-  | logarithmic  -- O(log L) â€” Haah's cubic code
+  | constant     -- O(1) — Bravyi-Terhal 2D regime
+  | logarithmic  -- O(log L) — Haah's cubic code
   | polylog      -- O((log L)^k)
-  | polynomial   -- O(L^Î±)
-  | linear       -- O(L) â€” classical 2D ferromagnet, 4D toric
+  | polynomial   -- O(L^α)
+  | linear       -- O(L) — classical 2D ferromagnet, 4D toric
   deriving DecidableEq, Repr
 
 /-- Lifetime growth rate classification -/
 inductive LifetimeGrowth where
-  | bounded      -- O(1) â€” no self-correction
-  | polynomial   -- O(L^k) â€” partial self-correction
-  | exponential  -- O(exp(L^Î±)) â€” true self-correction
-  | diverging    -- Ï„ â†’ âˆž as L â†’ âˆž (abstract)
+  | bounded      -- O(1) — no self-correction
+  | polynomial   -- O(L^k) — partial self-correction
+  | exponential  -- O(exp(L^α)) — true self-correction
+  | diverging    -- τ → ∞ as L → ∞ (abstract)
   deriving DecidableEq, Repr
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 3: QUANTUM MEMORY SYSTEM STRUCTURE
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- A quantum memory system with full parametrization -/
 structure QMSystem where
   name : String
-  dim : â„•
-  localityBound : â„•
+  dim : ℕ
+  localityBound : ℕ
   isPassive : Bool
   
   /-- Thermal dynamics model -/
   dynamics : ThermalDynamics
   
-  /-- Energy barrier Î”E(L) -/
-  energyBarrier : â„• â†’ â„
+  /-- Energy barrier ΔE(L) -/
+  energyBarrier : ℕ → ℝ
   
-  /-- Entropy of excitation paths Î”S(L) -/
-  pathEntropy : â„• â†’ â„
+  /-- Entropy of excitation paths ΔS(L) -/
+  pathEntropy : ℕ → ℝ
   
-  /-- Free-energy barrier: Î”F(L,T) = Î”E(L) - TÂ·Î”S(L) -/
-  freeEnergyBarrier : â„• â†’ â„ â†’ â„
+  /-- Free-energy barrier: ΔF(L,T) = ΔE(L) - T·ΔS(L) -/
+  freeEnergyBarrier : ℕ → ℝ → ℝ
   
-  /-- Memory time Ï„(L, Î²) where Î² = 1/T -/
-  memoryTime : â„• â†’ â„ â†’ â„
+  /-- Memory time τ(L, β) where β = 1/T -/
+  memoryTime : ℕ → ℝ → ℝ
   
   /-- Number of logical qubits k(L) -/
-  logicalQubits : â„• â†’ â„•
+  logicalQubits : ℕ → ℕ
   
   /-- Classification of barrier growth -/
   barrierClass : BarrierGrowth
@@ -166,74 +166,74 @@ structure QMSystem where
   /-- Classification of lifetime growth -/
   lifetimeClass : LifetimeGrowth
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 4: THE FOUR PROPERTIES (PROPERLY SEPARATED)
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- P1: Local Passive Hamiltonian
     - Bounded-range interactions
     - No active syndrome extraction
     - STRUCTURAL property -/
 def satisfies_local_passive (sys : QMSystem) : Prop :=
-  sys.localityBound < 100 âˆ§ sys.isPassive = true
+  sys.localityBound < 100 ∧ sys.isPassive = true
 
 /-- P2: Diverging Lifetime at Finite Temperature
-    - Ï„(L,T) â†’ âˆž as L â†’ âˆž for some T > 0
+    - τ(L,T) → ∞ as L → ∞ for some T > 0
     - DYNAMICAL property -/
 def satisfies_diverging_lifetime (sys : QMSystem) : Prop :=
-  sys.lifetimeClass = LifetimeGrowth.exponential âˆ¨
+  sys.lifetimeClass = LifetimeGrowth.exponential ∨
   sys.lifetimeClass = LifetimeGrowth.diverging
 
 /-- P2 (quantitative version): superpolynomial lifetime
-    Self-correction requires Ï„(L) growing faster than any fixed polynomial. -/
+    Self-correction requires τ(L) growing faster than any fixed polynomial. -/
 def satisfies_diverging_lifetime_quant (sys : QMSystem) : Prop :=
-  âˆƒ (Î²â‚€ : â„), Î²â‚€ > 0 âˆ§
-    âˆ€ k : â„•, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’ sys.memoryTime L Î²â‚€ > (L : â„) ^ k
+  ∃ (β₀ : ℝ), β₀ > 0 ∧
+    ∀ k : ℕ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ → sys.memoryTime L β₀ > (L : ℝ) ^ k
 
-def superpolynomial_lifetime_at_beta (sys : QMSystem) (Î² : â„) : Prop :=
-  0 < Î² âˆ§ âˆ€ k : â„•, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’ sys.memoryTime L Î² > (L : â„) ^ k
+def superpolynomial_lifetime_at_beta (sys : QMSystem) (β : ℝ) : Prop :=
+  0 < β ∧ ∀ k : ℕ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ → sys.memoryTime L β > (L : ℝ) ^ k
 
-def superpolynomial_lifetime_upto_beta (sys : QMSystem) (Î²max : â„) : Prop :=
-  âˆƒ Î² : â„, Î² â‰¤ Î²max âˆ§ superpolynomial_lifetime_at_beta sys Î²
+def superpolynomial_lifetime_upto_beta (sys : QMSystem) (βmax : ℝ) : Prop :=
+  ∃ β : ℝ, β ≤ βmax ∧ superpolynomial_lifetime_at_beta sys β
 
 def has_high_temp_superpolynomial_obstruction (sys : QMSystem) : Prop :=
-  âˆƒ Î²max : â„, Î²max > 0 âˆ§ Â¬superpolynomial_lifetime_upto_beta sys Î²max
+  ∃ βmax : ℝ, βmax > 0 ∧ ¬superpolynomial_lifetime_upto_beta sys βmax
 
 theorem satisfies_diverging_lifetime_quant_iff_exists_superpolynomial_beta (sys : QMSystem) :
-    satisfies_diverging_lifetime_quant sys â†” âˆƒ Î² : â„, superpolynomial_lifetime_at_beta sys Î² := by
+    satisfies_diverging_lifetime_quant sys ↔ ∃ β : ℝ, superpolynomial_lifetime_at_beta sys β := by
   rfl
 
-theorem superpolynomial_lifetime_upto_beta_pos (sys : QMSystem) {Î²max : â„} :
-    superpolynomial_lifetime_upto_beta sys Î²max â†’ 0 < Î²max := by
+theorem superpolynomial_lifetime_upto_beta_pos (sys : QMSystem) {βmax : ℝ} :
+    superpolynomial_lifetime_upto_beta sys βmax → 0 < βmax := by
   intro hupto
-  rcases hupto with âŸ¨Î², hÎ²max, hsuperâŸ©
-  exact lt_of_lt_of_le hsuper.1 hÎ²max
+  rcases hupto with ⟨β, hβmax, hsuper⟩
+  exact lt_of_lt_of_le hsuper.1 hβmax
 
 def lifetime_class_consistent (sys : QMSystem) : Prop :=
-  satisfies_diverging_lifetime sys â†’ satisfies_diverging_lifetime_quant sys
+  satisfies_diverging_lifetime sys → satisfies_diverging_lifetime_quant sys
 
 theorem not_diverging_of_not_quant_diverging (sys : QMSystem) :
-    lifetime_class_consistent sys â†’
-    Â¬satisfies_diverging_lifetime_quant sys â†’
-    Â¬satisfies_diverging_lifetime sys := by
+    lifetime_class_consistent sys →
+    ¬satisfies_diverging_lifetime_quant sys →
+    ¬satisfies_diverging_lifetime sys := by
   intro hcons hnot hdiv
   exact hnot (hcons hdiv)
 
 /-- P3: 3D Locality
-    - Hamiltonian on d â‰¤ 3 lattice
+    - Hamiltonian on d ≤ 3 lattice
     - GEOMETRIC constraint -/
 def satisfies_3D (sys : QMSystem) : Prop :=
-  sys.dim â‰¤ 3
+  sys.dim ≤ 3
 
 /-- P4: Scalability
-    - k(L) â‰¥ 1 for large L
+    - k(L) ≥ 1 for large L
     - INFORMATION-THEORETIC property -/
 def satisfies_scalable (sys : QMSystem) : Prop :=
-  âˆ€ L : â„•, L > 10 â†’ sys.logicalQubits L â‰¥ 1
+  ∀ L : ℕ, L > 10 → sys.logicalQubits L ≥ 1
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 5: BARRIER ANALYSIS
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 def has_constant_barrier (sys : QMSystem) : Prop :=
   sys.barrierClass = BarrierGrowth.constant
@@ -248,259 +248,259 @@ def has_linear_barrier (sys : QMSystem) : Prop :=
   sys.barrierClass = BarrierGrowth.linear
 
 def has_at_most_log_barrier (sys : QMSystem) : Prop :=
-  sys.barrierClass = BarrierGrowth.constant âˆ¨
+  sys.barrierClass = BarrierGrowth.constant ∨
   sys.barrierClass = BarrierGrowth.logarithmic
 
 theorem has_log_barrier_of_at_most_log_and_not_constant (sys : QMSystem) :
-    has_at_most_log_barrier sys â†’
-    Â¬has_constant_barrier sys â†’
+    has_at_most_log_barrier sys →
+    ¬has_constant_barrier sys →
     has_log_barrier sys := by
   intro hatmost hnotconst
   rcases hatmost with hconst | hlog
-  Â· exfalso
+  · exfalso
     exact hnotconst hconst
-  Â· exact hlog
+  · exact hlog
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 6: FREE-ENERGY BARRIER (THE KEY OBJECT)
     
-    The true obstruction at finite T is Î”F = Î”E - TÎ”S.
+    The true obstruction at finite T is ΔF = ΔE - TΔS.
     In 3D, path entropy can grow fast enough to wash out energy barriers.
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 def free_energy_consistent (sys : QMSystem) : Prop :=
-  âˆ€ L : â„•, âˆ€ T : â„, T > 0 â†’
+  ∀ L : ℕ, ∀ T : ℝ, T > 0 →
     sys.freeEnergyBarrier L T = sys.energyBarrier L - T * sys.pathEntropy L
 
-def free_energy_bounded (sys : QMSystem) (T : â„) : Prop :=
-  T > 0 â†’ âˆƒ C : â„, âˆ€ L : â„•, sys.freeEnergyBarrier L T â‰¤ C
+def free_energy_bounded (sys : QMSystem) (T : ℝ) : Prop :=
+  T > 0 → ∃ C : ℝ, ∀ L : ℕ, sys.freeEnergyBarrier L T ≤ C
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 7: LADDER OF AXIOMS (FROM PROVEN TO CONJECTURED)
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- Level 0 (PROVEN): Bravyi-Terhal 2009
     2D stabilizer codes have constant energy barrier -/
 axiom bravyi_terhal_2D :
-  âˆ€ sys : QMSystem,
-    sys.dim = 2 â†’
-    satisfies_local_passive sys â†’
-    satisfies_scalable sys â†’
+  ∀ sys : QMSystem,
+    sys.dim = 2 →
+    satisfies_local_passive sys →
+    satisfies_scalable sys →
     has_constant_barrier sys
 
 /-- Level 1 (PROVEN): Haah et al
     3D translation-invariant codes have at most log barrier -/
 axiom haah_3D_log_barrier :
-  âˆ€ sys : QMSystem,
-    sys.dim = 3 â†’
-    satisfies_local_passive sys â†’
-    satisfies_scalable sys â†’
+  ∀ sys : QMSystem,
+    sys.dim = 3 →
+    satisfies_local_passive sys →
+    satisfies_scalable sys →
     has_at_most_log_barrier sys
 
 /-- Level 2 (CONJECTURED): Attack Vector A
     Log barrier implies bounded (not diverging) lifetime -/
 axiom log_barrier_implies_bounded_lifetime :
-  âˆ€ sys : QMSystem,
-    sys.dim = 3 â†’
-    has_at_most_log_barrier sys â†’
-    satisfies_local_passive sys â†’
-    satisfies_scalable sys â†’
-    Â¬satisfies_diverging_lifetime sys
+  ∀ sys : QMSystem,
+    sys.dim = 3 →
+    has_at_most_log_barrier sys →
+    satisfies_local_passive sys →
+    satisfies_scalable sys →
+    ¬satisfies_diverging_lifetime sys
 
 /-- Level 3 (CONJECTURED): Dichotomy
     3D commuting projectors: either strings (O(1)) or fractals (O(log L)) -/
 theorem dichotomy_3D :
-  âˆ€ sys : QMSystem,
-    sys.dim = 3 â†’
-    satisfies_local_passive sys â†’
-    satisfies_scalable sys â†’
+  ∀ sys : QMSystem,
+    sys.dim = 3 →
+    satisfies_local_passive sys →
+    satisfies_scalable sys →
     has_at_most_log_barrier sys := by
   intro sys hdim hpassive hscalable
   exact haah_3D_log_barrier sys hdim hpassive hscalable
 
 /-- Level 4 (MAIN CONJECTURE): Full impossibility -/
 axiom scqm_3D_impossibility :
-  âˆ€ sys : QMSystem,
-    satisfies_local_passive sys â†’
-    satisfies_3D sys â†’
-    satisfies_scalable sys â†’
-    Â¬satisfies_diverging_lifetime sys
+  ∀ sys : QMSystem,
+    satisfies_local_passive sys →
+    satisfies_3D sys →
+    satisfies_scalable sys →
+    ¬satisfies_diverging_lifetime sys
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    PART 8: ATTACK VECTOR A â€” THE CRITICAL LEMMAS
+/-! ═══════════════════════════════════════════════════════════════════════════
+    PART 8: ATTACK VECTOR A — THE CRITICAL LEMMAS
     
-    Strategy: log barrier + 3D â†’ bounded free-energy â†’ poly mixing â†’ no SCQM
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    Strategy: log barrier + 3D → bounded free-energy → poly mixing → no SCQM
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- A1: 3D geometry allows high path entropy (GENERAL - axiom) -/
 axiom lemma_A1_path_entropy :
-  âˆ€ sys : QMSystem,
-    sys.dim = 3 â†’
-    has_log_barrier sys â†’
-    satisfies_scalable sys â†’
-    âˆƒ C : â„, C > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ C * Real.log L
+  ∀ sys : QMSystem,
+    sys.dim = 3 →
+    has_log_barrier sys →
+    satisfies_scalable sys →
+    ∃ C : ℝ, C > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ C * Real.log L
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    PART 8a: A1' â€” THE TRANSLATION ORBIT ARGUMENT (PROVABLE)
+/-! ═══════════════════════════════════════════════════════════════════════════
+    PART 8a: A1' — THE TRANSLATION ORBIT ARGUMENT (PROVABLE)
     
     For translation-invariant codes, A1 becomes a group action counting lemma.
     This is the key insight that makes Attack Vector A tractable.
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- A fault path is a sequence of local Pauli errors implementing a logical -/
-structure FaultPath (L : â„•) where
-  steps : List (Fin L Ã— Fin L Ã— Fin L)  -- Locations of errors
+structure FaultPath (L : ℕ) where
+  steps : List (Fin L × Fin L × Fin L)  -- Locations of errors
   deriving DecidableEq
   
-/-- The translation group (Z/LZ)Â³ acting on paths -/
-def TranslationGroup (L : â„•) := Fin L Ã— Fin L Ã— Fin L
+/-- The translation group (Z/LZ)³ acting on paths -/
+def TranslationGroup (L : ℕ) := Fin L × Fin L × Fin L
 
 /-- Translate a path by a lattice vector -/
-def translatePath (L : â„•) (t : TranslationGroup L) (Ï€ : FaultPath L) : FaultPath L :=
-  { steps := Ï€.steps.map (fun âŸ¨x, y, zâŸ© => 
-      âŸ¨x + t.1, y + t.2.1, z + t.2.2âŸ©) }
+def translatePath (L : ℕ) (t : TranslationGroup L) (π : FaultPath L) : FaultPath L :=
+  { steps := π.steps.map (fun ⟨x, y, z⟩ => 
+      ⟨x + t.1, y + t.2.1, z + t.2.2⟩) }
 
 /-- Active region: set of sites touched by a path -/
-def activeRegion (L : â„•) (Ï€ : FaultPath L) : Finset (Fin L Ã— Fin L Ã— Fin L) :=
-  Ï€.steps.toFinset
+def activeRegion (L : ℕ) (π : FaultPath L) : Finset (Fin L × Fin L × Fin L) :=
+  π.steps.toFinset
 
 /-- Orbit of a path under translation -/
-def pathOrbit (L : â„•) (Ï€ : FaultPath L) : Finset (FaultPath L) := 
-  Finset.univ.image (fun t : Fin L Ã— Fin L Ã— Fin L => translatePath L t Ï€)
+def pathOrbit (L : ℕ) (π : FaultPath L) : Finset (FaultPath L) := 
+  Finset.univ.image (fun t : Fin L × Fin L × Fin L => translatePath L t π)
 
 /-
-LEMMA A1' (TI Orbit Entropy â€” Restricted but Provable)
+LEMMA A1' (TI Orbit Entropy — Restricted but Provable)
 
 Let H_L be a translation-invariant local stabilizer Hamiltonian on the 
 3-torus of linear size L. Suppose there exists a nontrivial logical fault 
-path Ï€ whose maximal energy penalty satisfies Î”E_Ï€(L) â‰¤ C log L, and whose 
+path π whose maximal energy penalty satisfies ΔE_π(L) ≤ C log L, and whose 
 active region does not fill the lattice.
 
-Then the number N(L) of distinct fault paths of barrier â‰¤ C log L is at 
-least L^Î· for some Î· > 0, hence path entropy obeys:
+Then the number N(L) of distinct fault paths of barrier ≤ C log L is at 
+least L^η for some η > 0, hence path entropy obeys:
 
-  Î”S(L) = log N(L) â‰¥ Î· log L
+  ΔS(L) = log N(L) ≥ η log L
 
 PROOF SKETCH (Translation Orbit Argument):
 
-1. Pick one low-barrier logical path Ï€ (exists by assumption)
+1. Pick one low-barrier logical path π (exists by assumption)
 
 2. Translate the entire path through the lattice:
-   Because H is translation-invariant, tÂ·Ï€ has the same energy profile.
-   Orbit O(Ï€) = {tÂ·Ï€ : t âˆˆ (Z/LZ)Â³}
+   Because H is translation-invariant, t·π has the same energy profile.
+   Orbit O(π) = {t·π : t ∈ (Z/LZ)³}
 
 3. Lower-bound orbit size:
-   If active region has size â‰ª LÂ³, then most translations are distinct.
-   |O(Ï€)| â‰¥ LÂ³ / |active_region(Ï€)|
+   If active region has size ≪ L³, then most translations are distinct.
+   |O(π)| ≥ L³ / |active_region(π)|
 
 4. Convert to entropy:
-   N(L) â‰¥ |O(Ï€)| â‰¥ L^Î·  âŸ¹  Î”S(L) â‰¥ Î· log L
+   N(L) ≥ |O(π)| ≥ L^η  ⟹  ΔS(L) ≥ η log L
 
-When |O(Ï€)| â‰ˆ LÂ³, we get Î”S(L) â‰¥ 3 log L - O(1).
+When |O(π)| ≈ L³, we get ΔS(L) ≥ 3 log L - O(1).
 -/
 
 /-- Non-spanning condition: active region doesn't fill the lattice -/
-def isNonSpanning (L : â„•) (Ï€ : FaultPath L) : Prop :=
-  (activeRegion L Ï€).card < L ^ 3
+def isNonSpanning (L : ℕ) (π : FaultPath L) : Prop :=
+  (activeRegion L π).card < L ^ 3
 
 /-- Orbit size lower bound when path is non-spanning -/
-axiom orbit_size_lower_bound (L : â„•) (Ï€ : FaultPath L) :
-  L > 1 â†’
-  isNonSpanning L Ï€ â†’
-  âˆƒ Î· : â„, Î· > 0 âˆ§ ((pathOrbit L Ï€).card : â„) â‰¥ (L : â„) ^ Î·
+axiom orbit_size_lower_bound (L : ℕ) (π : FaultPath L) :
+  L > 1 →
+  isNonSpanning L π →
+  ∃ η : ℝ, η > 0 ∧ ((pathOrbit L π).card : ℝ) ≥ (L : ℝ) ^ η
 
-/-- A1' (Restricted): TI + non-spanning path â†’ logarithmic entropy -/
-theorem lemma_A1_prime_TI_orbit_entropy (L : â„•) (Ï€ : FaultPath L) :
-    L > 1 â†’
-    isNonSpanning L Ï€ â†’
-    -- Assuming Ï€ is a low-barrier path (external assumption about H)
-    âˆƒ Î· : â„, Î· > 0 âˆ§ Real.log (pathOrbit L Ï€).card â‰¥ Î· * Real.log L := by
+/-- A1' (Restricted): TI + non-spanning path → logarithmic entropy -/
+theorem lemma_A1_prime_TI_orbit_entropy (L : ℕ) (π : FaultPath L) :
+    L > 1 →
+    isNonSpanning L π →
+    -- Assuming π is a low-barrier path (external assumption about H)
+    ∃ η : ℝ, η > 0 ∧ Real.log (pathOrbit L π).card ≥ η * Real.log L := by
   intro hL h_nonspan
-  obtain âŸ¨Î·, hÎ·_pos, h_orbitâŸ© := orbit_size_lower_bound L Ï€ hL h_nonspan
-  use Î·, hÎ·_pos
-  have hL_pos : (0 : â„) < (L : â„) := by exact_mod_cast Nat.lt_trans Nat.zero_lt_one hL
-  have hLÎ·_pos : (0 : â„) < (L : â„) ^ Î· := Real.rpow_pos_of_pos hL_pos Î·
-  calc Real.log â†‘(pathOrbit L Ï€).card
-      â‰¥ Real.log ((L : â„) ^ Î·) := by
-          apply Real.log_le_log hLÎ·_pos h_orbit
-    _ = Î· * Real.log (L : â„) := Real.log_rpow hL_pos Î·
+  obtain ⟨η, hη_pos, h_orbit⟩ := orbit_size_lower_bound L π hL h_nonspan
+  use η, hη_pos
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast Nat.lt_trans Nat.zero_lt_one hL
+  have hLη_pos : (0 : ℝ) < (L : ℝ) ^ η := Real.rpow_pos_of_pos hL_pos η
+  calc Real.log ↑(pathOrbit L π).card
+      ≥ Real.log ((L : ℝ) ^ η) := by
+          apply Real.log_le_log hLη_pos h_orbit
+    _ = η * Real.log (L : ℝ) := Real.log_rpow hL_pos η
 
 /-
 KEY INSIGHT: Why this is sufficient for Attack Vector A
 
 In 3D TI systems with log barriers:
-- Energy barrier: Î”E(L) â‰¤ C log L (assumed, matches Haah-type)
-- Path entropy: Î”S(L) â‰¥ Î· log L (proven via orbit argument)
-- Free energy: Î”F(L,T) = Î”E - TÎ”S â‰¤ (C - TÎ·) log L
+- Energy barrier: ΔE(L) ≤ C log L (assumed, matches Haah-type)
+- Path entropy: ΔS(L) ≥ η log L (proven via orbit argument)
+- Free energy: ΔF(L,T) = ΔE - TΔS ≤ (C - Tη) log L
 
-For any T > C/Î·, the free-energy barrier is bounded (or negative).
+For any T > C/η, the free-energy barrier is bounded (or negative).
 This is the entropy-energy competition that kills self-correction.
 -/
 
-def entropy_matches_barrier (C Î· : â„) : Prop :=
-  C > 0 âˆ§ Î· > 0 âˆ§ âˆƒ Tâ‚€ : â„, Tâ‚€ = C / Î· âˆ§ Tâ‚€ > 0
+def entropy_matches_barrier (C η : ℝ) : Prop :=
+  C > 0 ∧ η > 0 ∧ ∃ T₀ : ℝ, T₀ = C / η ∧ T₀ > 0
 
-theorem free_energy_bounded_above_critical_T (C Î· : â„) (hC : C > 0) (hÎ· : Î· > 0) :
-    âˆ€ T : â„, T > C / Î· â†’ âˆ€ L : â„•, L > 1 â†’ 
-      C * Real.log L - T * Î· * Real.log L â‰¤ 0 := by
+theorem free_energy_bounded_above_critical_T (C η : ℝ) (hC : C > 0) (hη : η > 0) :
+    ∀ T : ℝ, T > C / η → ∀ L : ℕ, L > 1 → 
+      C * Real.log L - T * η * Real.log L ≤ 0 := by
   intro T hT L hL
-  have h : C - T * Î· < 0 := by
-    have : T * Î· > C := by
-      calc T * Î· > (C / Î·) * Î· := by nlinarith
+  have h : C - T * η < 0 := by
+    have : T * η > C := by
+      calc T * η > (C / η) * η := by nlinarith
            _ = C := by field_simp
     linarith
   have hlogL : Real.log L > 0 := Real.log_pos (by exact_mod_cast hL)
   nlinarith
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    PART 8b: A1'' â€” GEOMETRIC PLACEMENT ARGUMENT (NO TI REQUIRED)
+/-! ═══════════════════════════════════════════════════════════════════════════
+    PART 8b: A1'' — GEOMETRIC PLACEMENT ARGUMENT (NO TI REQUIRED)
     
     A second restricted lemma that doesn't assume translation invariance.
-    Instead assumes "localizable bottleneck" â€” the critical configuration
+    Instead assumes "localizable bottleneck" — the critical configuration
     fits in a ball of sublinear radius and can be placed at many locations.
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-
-LEMMA A1'' (Geometric Placement Entropy â€” No TI)
+LEMMA A1'' (Geometric Placement Entropy — No TI)
 
-Assume a 3D local commuting-projector Hamiltonian on LÃ—LÃ—L lattice with:
-1. A logical fault path Ï€ with barrier Î”E_Ï€(L) â‰¤ C log L
+Assume a 3D local commuting-projector Hamiltonian on L×L×L lattice with:
+1. A logical fault path π with barrier ΔE_π(L) ≤ C log L
 2. A "bottleneck configuration" along the path contained in a ball of radius r(L)
-3. r(L) sublinear: r(L) = O(log L) or O(L^Îµ) for Îµ < 1
+3. r(L) sublinear: r(L) = O(log L) or O(L^ε) for ε < 1
 
 Key assumption (LOCALIZABLE BOTTLENECK):
-The bottleneck droplet can be embedded at Î˜(LÂ³) distinct locations,
-each producing a valid fault path with barrier â‰¤ C log L + O(1).
+The bottleneck droplet can be embedded at Θ(L³) distinct locations,
+each producing a valid fault path with barrier ≤ C log L + O(1).
 
-Then: N(L) â‰¥ (L/r(L))Â³ âŸ¹ Î”S(L) â‰¥ 3 log L - 3 log r(L) - O(1)
+Then: N(L) ≥ (L/r(L))³ ⟹ ΔS(L) ≥ 3 log L - 3 log r(L) - O(1)
 
-For r(L) = O(log L): Î”S(L) â‰¥ 3 log L - O(log log L)
-For r(L) = L^Îµ:      Î”S(L) â‰¥ 3(1-Îµ) log L - O(1)
+For r(L) = O(log L): ΔS(L) ≥ 3 log L - O(log log L)
+For r(L) = L^ε:      ΔS(L) ≥ 3(1-ε) log L - O(1)
 
 ESCAPE ROUTES (what a counterexample would need):
-1. Make bottleneck NONLOCAL (fractal/system-spanning) â€” can't place freely
-2. Keep it local but raise Î”E faster than log L
+1. Make bottleneck NONLOCAL (fractal/system-spanning) — can't place freely
+2. Keep it local but raise ΔE faster than log L
 -/
 
 /-- A bottleneck droplet: a finite set of sites where violations occur -/
-structure BottleneckDroplet (L : â„•) where
-  support : Finset (Fin L Ã— Fin L Ã— Fin L)
-  radius_bound : â„•  -- r(L) such that support fits in ball of this radius
+structure BottleneckDroplet (L : ℕ) where
+  support : Finset (Fin L × Fin L × Fin L)
+  radius_bound : ℕ  -- r(L) such that support fits in ball of this radius
 
 /-- Localizable bottleneck hypothesis: droplet can be placed at many locations -/
-def isLocalizable (L : â„•) (d : BottleneckDroplet L) : Prop :=
+def isLocalizable (L : ℕ) (d : BottleneckDroplet L) : Prop :=
   d.support.card < L ^ 3  -- Not system-spanning
 
-/-- Number of distinct placements of a droplet in LÂ³ lattice -/
-def numPlacements (L : â„•) (d : BottleneckDroplet L) : â„• :=
-  L ^ 3 / (d.radius_bound ^ 3 + 1)  -- Approximate: LÂ³ / rÂ³
+/-- Number of distinct placements of a droplet in L³ lattice -/
+def numPlacements (L : ℕ) (d : BottleneckDroplet L) : ℕ :=
+  L ^ 3 / (d.radius_bound ^ 3 + 1)  -- Approximate: L³ / r³
 
-/-- A1'' (Restricted): Localizable bottleneck â†’ logarithmic entropy -/
-axiom lemma_A1_double_prime_geometric_placement (L : â„•) (d : BottleneckDroplet L) :
-  L > 1 â†’
-  isLocalizable L d â†’
-  d.radius_bound < L â†’  -- Sublinear radius
-  âˆƒ c : â„, c > 0 âˆ§ Real.log (numPlacements L d) â‰¥ c * Real.log L
+/-- A1'' (Restricted): Localizable bottleneck → logarithmic entropy -/
+axiom lemma_A1_double_prime_geometric_placement (L : ℕ) (d : BottleneckDroplet L) :
+  L > 1 →
+  isLocalizable L d →
+  d.radius_bound < L →  -- Sublinear radius
+  ∃ c : ℝ, c > 0 ∧ Real.log (numPlacements L d) ≥ c * Real.log L
 
 /-- 
 KEY INSIGHT: A1'' cleanly separates escape routes
@@ -515,19 +515,19 @@ Both A1' (TI orbit) and A1'' (geometric placement) block the
 
 inductive EscapeRoute where
   | nonlocal_bottleneck  -- Fractal/spanning critical configurations
-  | superlog_barrier     -- Î”E(L) grows faster than log L
+  | superlog_barrier     -- ΔE(L) grows faster than log L
   deriving DecidableEq, Repr
 
 def potential_3D_SCQM_must_use : List EscapeRoute :=
   [EscapeRoute.nonlocal_bottleneck, EscapeRoute.superlog_barrier]
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    PART 8c: A1_loc â€” RIGOROUS FORMALIZATION (FINTYPE CARDINALITY)
+/-! ═══════════════════════════════════════════════════════════════════════════
+    PART 8c: A1_loc — RIGOROUS FORMALIZATION (FINTYPE CARDINALITY)
     
     Two options for relocatability:
-    - Option 1: TI-covariant (torus, LÂ³ centers)
-    - Option 2: Local transport (open boundary, (L-2r)Â³ centers)
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    - Option 1: TI-covariant (torus, L³ centers)
+    - Option 2: Local transport (open boundary, (L-2r)³ centers)
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 namespace A1Localisable
 
@@ -535,183 +535,183 @@ namespace A1Localisable
 LEMMA A1_loc (3D Placement Entropy from Localizable Bottleneck)
 
 SETUP:
-- Î›_L := {1,...,L}Â³ (3D cubic lattice, open or torus)
-- Local Hamiltonian H_L = Î£ h_a with bounded interaction range
-- Logical fault path Ï€_L with bottleneck configuration C*_L where:
-  (1) Energy barrier: Î”E(L) â‰¤ C_E log L
-  (2) Localizable: viol(C*) âŠ† B_{r(L)}(xâ‚€) for some center xâ‚€
+- Λ_L := {1,...,L}³ (3D cubic lattice, open or torus)
+- Local Hamiltonian H_L = Σ h_a with bounded interaction range
+- Logical fault path π_L with bottleneck configuration C*_L where:
+  (1) Energy barrier: ΔE(L) ≤ C_E log L
+  (2) Localizable: viol(C*) ⊆ B_{r(L)}(x₀) for some center x₀
   (3) Relocatable: translated bottleneck has same barrier (up to O(1))
 
-CLAIM: Î”S(L) â‰¥ 3 log L - 3 log r(L) - O(1)
-For r(L) = O(log L): Î”S(L) â‰¥ 3 log L - O(log log L)
+CLAIM: ΔS(L) ≥ 3 log L - 3 log r(L) - O(1)
+For r(L) = O(log L): ΔS(L) ≥ 3 log L - O(log log L)
 -/
 
-/-- Option 1: Torus centers count â€” exactly LÂ³ placements -/
-def torus_center_count (L : â„•) : â„• := L ^ 3
+/-- Option 1: Torus centers count — exactly L³ placements -/
+def torus_center_count (L : ℕ) : ℕ := L ^ 3
 
-/-- Option 2: Open boundary centers count â€” (L-2r)Â³ placements -/
-def open_center_count (L r : â„•) : â„• := (L - 2*r) ^ 3
+/-- Option 2: Open boundary centers count — (L-2r)³ placements -/
+def open_center_count (L r : ℕ) : ℕ := (L - 2*r) ^ 3
 
-structure TorusTransportFamily (L : â„•) where
-  pathAt : (Fin L Ã— Fin L Ã— Fin L) â†’ FaultPath L
+structure TorusTransportFamily (L : ℕ) where
+  pathAt : (Fin L × Fin L × Fin L) → FaultPath L
   injective_pathAt : Function.Injective pathAt
 
-structure OpenTransportFamily (L r : â„•) where
-  pathAt : (Fin (L - 2*r) Ã— Fin (L - 2*r) Ã— Fin (L - 2*r)) â†’ FaultPath L
+structure OpenTransportFamily (L r : ℕ) where
+  pathAt : (Fin (L - 2*r) × Fin (L - 2*r) × Fin (L - 2*r)) → FaultPath L
   injective_pathAt : Function.Injective pathAt
 
-structure LowBarrierTorusTransportFamily (L : â„•) where
+structure LowBarrierTorusTransportFamily (L : ℕ) where
   toTransportFamily : TorusTransportFamily L
-  lowBarrierPath : FaultPath L â†’ Prop
+  lowBarrierPath : FaultPath L → Prop
   transported_lowBarrier :
-    âˆ€ x : Fin L Ã— Fin L Ã— Fin L, lowBarrierPath (toTransportFamily.pathAt x)
+    ∀ x : Fin L × Fin L × Fin L, lowBarrierPath (toTransportFamily.pathAt x)
 
-def torus_path_count (L : â„•) (F : TorusTransportFamily L) : â„• :=
+def torus_path_count (L : ℕ) (F : TorusTransportFamily L) : ℕ :=
   (Finset.univ.image F.pathAt).card
 
-def open_path_count (L r : â„•) (F : OpenTransportFamily L r) : â„• :=
+def open_path_count (L r : ℕ) (F : OpenTransportFamily L r) : ℕ :=
   (Finset.univ.image F.pathAt).card
 
-/-- TI-Relocatability count: injective placement gives exactly LÂ³ paths. -/
-theorem path_count_torus {Î± : Type*} [DecidableEq Î±]
-    (L : â„•) (placement : (Fin L Ã— Fin L Ã— Fin L) â†’ Î±)
+/-- TI-Relocatability count: injective placement gives exactly L³ paths. -/
+theorem path_count_torus {α : Type*} [DecidableEq α]
+    (L : ℕ) (placement : (Fin L × Fin L × Fin L) → α)
     (hplacement : Function.Injective placement) :
     (Finset.univ.image placement).card = torus_center_count L := by
   simpa [torus_center_count, pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using
     (Finset.card_image_of_injective
-      (s := (Finset.univ : Finset (Fin L Ã— Fin L Ã— Fin L))) hplacement)
+      (s := (Finset.univ : Finset (Fin L × Fin L × Fin L))) hplacement)
 
-theorem path_count_torus_of_transport_family (L : â„•) (F : TorusTransportFamily L) :
+theorem path_count_torus_of_transport_family (L : ℕ) (F : TorusTransportFamily L) :
     torus_path_count L F = torus_center_count L := by
   simpa [torus_path_count] using path_count_torus L F.pathAt F.injective_pathAt
 
-/-- Local transport count: injective interior placement gives exactly (L-2r)Â³ paths. -/
-theorem path_count_open {Î± : Type*} [DecidableEq Î±]
-    (L r : â„•) (placement : (Fin (L - 2*r) Ã— Fin (L - 2*r) Ã— Fin (L - 2*r)) â†’ Î±)
+/-- Local transport count: injective interior placement gives exactly (L-2r)³ paths. -/
+theorem path_count_open {α : Type*} [DecidableEq α]
+    (L r : ℕ) (placement : (Fin (L - 2*r) × Fin (L - 2*r) × Fin (L - 2*r)) → α)
     (hplacement : Function.Injective placement) :
     (Finset.univ.image placement).card = open_center_count L r := by
   simpa [open_center_count, pow_succ, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using
     (Finset.card_image_of_injective
-      (s := (Finset.univ : Finset (Fin (L - 2*r) Ã— Fin (L - 2*r) Ã— Fin (L - 2*r))))
+      (s := (Finset.univ : Finset (Fin (L - 2*r) × Fin (L - 2*r) × Fin (L - 2*r))))
       hplacement)
 
-theorem path_count_open_of_transport_family (L r : â„•) (F : OpenTransportFamily L r) :
+theorem path_count_open_of_transport_family (L r : ℕ) (F : OpenTransportFamily L r) :
     open_path_count L r F = open_center_count L r := by
   simpa [open_path_count] using path_count_open L r F.pathAt F.injective_pathAt
 
-theorem entropy_bound_open (L r N : â„•) (hgap : L > 2 * r)
-    (hN : N â‰¥ open_center_count L r) :
-    Real.log N â‰¥ 3 * Real.log (L - 2 * r) := by
-  have hcount_nat : (L - 2 * r) ^ 3 â‰¤ N := by
+theorem entropy_bound_open (L r N : ℕ) (hgap : L > 2 * r)
+    (hN : N ≥ open_center_count L r) :
+    Real.log N ≥ 3 * Real.log (L - 2 * r) := by
+  have hcount_nat : (L - 2 * r) ^ 3 ≤ N := by
     simpa [open_center_count] using hN
-  have hcount : ((((L - 2 * r : â„•) : â„)) ^ 3) â‰¤ (N : â„) := by
+  have hcount : ((((L - 2 * r : ℕ) : ℝ)) ^ 3) ≤ (N : ℝ) := by
     exact_mod_cast hcount_nat
   have hinterior_nat : 0 < L - 2 * r := Nat.sub_pos_of_lt hgap
-  have hinterior : (0 : â„) < ((L - 2 * r : â„•) : â„) := by
+  have hinterior : (0 : ℝ) < ((L - 2 * r : ℕ) : ℝ) := by
     exact_mod_cast hinterior_nat
-  have hpow : (0 : â„) < ((((L - 2 * r : â„•) : â„)) ^ 3) := by
+  have hpow : (0 : ℝ) < ((((L - 2 * r : ℕ) : ℝ)) ^ 3) := by
     positivity
   calc
-    Real.log N â‰¥ Real.log (((((L - 2 * r : â„•) : â„)) ^ 3)) := Real.log_le_log hpow hcount
-    _ = 3 * Real.log (((L - 2 * r : â„•) : â„)) := by
-      exact Real.log_pow (((L - 2 * r : â„•) : â„)) 3
+    Real.log N ≥ Real.log (((((L - 2 * r : ℕ) : ℝ)) ^ 3)) := Real.log_le_log hpow hcount
+    _ = 3 * Real.log (((L - 2 * r : ℕ) : ℝ)) := by
+      exact Real.log_pow (((L - 2 * r : ℕ) : ℝ)) 3
     _ = 3 * Real.log (L - 2 * r) := by
       congr 1
       rw [Nat.cast_sub (Nat.le_of_lt hgap), Nat.cast_mul]
       norm_num
 
-theorem entropy_witness_open (L r N : â„•) (hgap : L > 2 * r)
-    (hN : N â‰¥ open_center_count L r) :
-    âˆƒ c : â„, c > 0 âˆ§ Real.log N â‰¥ c * Real.log (L - 2 * r) := by
-  refine âŸ¨3, by positivity, ?_âŸ©
+theorem entropy_witness_open (L r N : ℕ) (hgap : L > 2 * r)
+    (hN : N ≥ open_center_count L r) :
+    ∃ c : ℝ, c > 0 ∧ Real.log N ≥ c * Real.log (L - 2 * r) := by
+  refine ⟨3, by positivity, ?_⟩
   exact entropy_bound_open L r N hgap hN
 
-theorem entropy_witness_open_of_injective_placement {Î± : Type*} [DecidableEq Î±]
-    (L r : â„•) (placement : (Fin (L - 2 * r) Ã— Fin (L - 2 * r) Ã— Fin (L - 2 * r)) â†’ Î±)
+theorem entropy_witness_open_of_injective_placement {α : Type*} [DecidableEq α]
+    (L r : ℕ) (placement : (Fin (L - 2 * r) × Fin (L - 2 * r) × Fin (L - 2 * r)) → α)
     (hgap : L > 2 * r) (hplacement : Function.Injective placement) :
-    âˆƒ c : â„, c > 0 âˆ§ Real.log (Finset.univ.image placement).card â‰¥ c * Real.log (L - 2 * r) := by
+    ∃ c : ℝ, c > 0 ∧ Real.log (Finset.univ.image placement).card ≥ c * Real.log (L - 2 * r) := by
   apply entropy_witness_open L r (Finset.univ.image placement).card hgap
   exact le_of_eq (Eq.symm (path_count_open L r placement hplacement))
 
-theorem entropy_witness_open_of_transport_family (L r : â„•) (F : OpenTransportFamily L r)
+theorem entropy_witness_open_of_transport_family (L r : ℕ) (F : OpenTransportFamily L r)
     (hgap : L > 2 * r) :
-    âˆƒ c : â„, c > 0 âˆ§ Real.log (open_path_count L r F) â‰¥ c * Real.log (L - 2 * r) := by
+    ∃ c : ℝ, c > 0 ∧ Real.log (open_path_count L r F) ≥ c * Real.log (L - 2 * r) := by
   simpa [open_path_count] using
     entropy_witness_open_of_injective_placement L r F.pathAt hgap F.injective_pathAt
 
-theorem system_path_entropy_witness_of_open_transport_family (sys : QMSystem) (L r : â„•)
+theorem system_path_entropy_witness_of_open_transport_family (sys : QMSystem) (L r : ℕ)
     (F : OpenTransportFamily L r) (hgap : L > 2 * r)
-    (hpaths : sys.pathEntropy L â‰¥ Real.log (open_path_count L r F)) :
-    âˆƒ c : â„, c > 0 âˆ§ sys.pathEntropy L â‰¥ c * Real.log (L - 2 * r) := by
-  obtain âŸ¨c, hc, hcountâŸ© := entropy_witness_open_of_transport_family L r F hgap
-  refine âŸ¨c, hc, ?_âŸ©
+    (hpaths : sys.pathEntropy L ≥ Real.log (open_path_count L r F)) :
+    ∃ c : ℝ, c > 0 ∧ sys.pathEntropy L ≥ c * Real.log (L - 2 * r) := by
+  obtain ⟨c, hc, hcount⟩ := entropy_witness_open_of_transport_family L r F hgap
+  refine ⟨c, hc, ?_⟩
   calc
-    sys.pathEntropy L â‰¥ Real.log (open_path_count L r F) := hpaths
-    _ â‰¥ c * Real.log (L - 2 * r) := hcount
+    sys.pathEntropy L ≥ Real.log (open_path_count L r F) := hpaths
+    _ ≥ c * Real.log (L - 2 * r) := hcount
 
-theorem entropy_bound_torus (L N : â„•) (hL : L > 1) (hN : N â‰¥ L ^ 3) :
-    Real.log N â‰¥ 3 * Real.log L := by
-  have h1 : (N : â„) â‰¥ (L : â„) ^ 3 := by exact_mod_cast hN
-  have h2 : (0 : â„) < L ^ 3 := by positivity
+theorem entropy_bound_torus (L N : ℕ) (hL : L > 1) (hN : N ≥ L ^ 3) :
+    Real.log N ≥ 3 * Real.log L := by
+  have h1 : (N : ℝ) ≥ (L : ℝ) ^ 3 := by exact_mod_cast hN
+  have h2 : (0 : ℝ) < L ^ 3 := by positivity
   calc
-    Real.log N â‰¥ Real.log ((L : â„) ^ 3) := Real.log_le_log h2 h1
+    Real.log N ≥ Real.log ((L : ℝ) ^ 3) := Real.log_le_log h2 h1
     _ = 3 * Real.log L := Real.log_pow L 3
 
-theorem entropy_witness_torus (L N : â„•) (hL : L > 1) (hN : N â‰¥ torus_center_count L) :
-    âˆƒ c : â„, c > 0 âˆ§ Real.log N â‰¥ c * Real.log L := by
-  refine âŸ¨3, by positivity, ?_âŸ©
+theorem entropy_witness_torus (L N : ℕ) (hL : L > 1) (hN : N ≥ torus_center_count L) :
+    ∃ c : ℝ, c > 0 ∧ Real.log N ≥ c * Real.log L := by
+  refine ⟨3, by positivity, ?_⟩
   simpa [torus_center_count] using entropy_bound_torus L N hL hN
 
-theorem entropy_witness_torus_of_injective_placement {Î± : Type*} [DecidableEq Î±]
-    (L : â„•) (placement : (Fin L Ã— Fin L Ã— Fin L) â†’ Î±)
+theorem entropy_witness_torus_of_injective_placement {α : Type*} [DecidableEq α]
+    (L : ℕ) (placement : (Fin L × Fin L × Fin L) → α)
     (hL : L > 1) (hplacement : Function.Injective placement) :
-    âˆƒ c : â„, c > 0 âˆ§ Real.log (Finset.univ.image placement).card â‰¥ c * Real.log L := by
+    ∃ c : ℝ, c > 0 ∧ Real.log (Finset.univ.image placement).card ≥ c * Real.log L := by
   apply entropy_witness_torus L (Finset.univ.image placement).card hL
   exact le_of_eq (Eq.symm (path_count_torus L placement hplacement))
 
-theorem entropy_witness_torus_of_transport_family (L : â„•) (F : TorusTransportFamily L)
+theorem entropy_witness_torus_of_transport_family (L : ℕ) (F : TorusTransportFamily L)
     (hL : L > 1) :
-    âˆƒ c : â„, c > 0 âˆ§ Real.log (torus_path_count L F) â‰¥ c * Real.log L := by
+    ∃ c : ℝ, c > 0 ∧ Real.log (torus_path_count L F) ≥ c * Real.log L := by
   simpa [torus_path_count] using
     entropy_witness_torus_of_injective_placement L F.pathAt hL F.injective_pathAt
 
-theorem path_count_torus_of_low_barrier_transport_family (L : â„•)
+theorem path_count_torus_of_low_barrier_transport_family (L : ℕ)
     (F : LowBarrierTorusTransportFamily L) :
     torus_path_count L F.toTransportFamily = torus_center_count L := by
   exact path_count_torus_of_transport_family L F.toTransportFamily
 
-theorem entropy_witness_torus_of_low_barrier_transport_family (L : â„•)
+theorem entropy_witness_torus_of_low_barrier_transport_family (L : ℕ)
     (F : LowBarrierTorusTransportFamily L) (hL : L > 1) :
-    âˆƒ c : â„, c > 0 âˆ§ Real.log (torus_path_count L F.toTransportFamily) â‰¥ c * Real.log L := by
+    ∃ c : ℝ, c > 0 ∧ Real.log (torus_path_count L F.toTransportFamily) ≥ c * Real.log L := by
   exact entropy_witness_torus_of_transport_family L F.toTransportFamily hL
 
-theorem system_path_entropy_witness_of_transport_family (sys : QMSystem) (L : â„•)
+theorem system_path_entropy_witness_of_transport_family (sys : QMSystem) (L : ℕ)
     (F : TorusTransportFamily L) (hL : L > 1)
-    (hpaths : sys.pathEntropy L â‰¥ Real.log (torus_path_count L F)) :
-    âˆƒ c : â„, c > 0 âˆ§ sys.pathEntropy L â‰¥ c * Real.log L := by
-  obtain âŸ¨c, hc, hcountâŸ© := entropy_witness_torus_of_transport_family L F hL
-  refine âŸ¨c, hc, ?_âŸ©
+    (hpaths : sys.pathEntropy L ≥ Real.log (torus_path_count L F)) :
+    ∃ c : ℝ, c > 0 ∧ sys.pathEntropy L ≥ c * Real.log L := by
+  obtain ⟨c, hc, hcount⟩ := entropy_witness_torus_of_transport_family L F hL
+  refine ⟨c, hc, ?_⟩
   calc
-    sys.pathEntropy L â‰¥ Real.log (torus_path_count L F) := hpaths
-    _ â‰¥ c * Real.log L := hcount
+    sys.pathEntropy L ≥ Real.log (torus_path_count L F) := hpaths
+    _ ≥ c * Real.log L := hcount
 
 theorem system_path_entropy_witness_of_low_barrier_transport_family (sys : QMSystem)
-    (L : â„•) (F : LowBarrierTorusTransportFamily L) (hL : L > 1)
-    (hpaths : sys.pathEntropy L â‰¥ Real.log (torus_path_count L F.toTransportFamily)) :
-    âˆƒ c : â„, c > 0 âˆ§ sys.pathEntropy L â‰¥ c * Real.log L := by
+    (L : ℕ) (F : LowBarrierTorusTransportFamily L) (hL : L > 1)
+    (hpaths : sys.pathEntropy L ≥ Real.log (torus_path_count L F.toTransportFamily)) :
+    ∃ c : ℝ, c > 0 ∧ sys.pathEntropy L ≥ c * Real.log L := by
   exact system_path_entropy_witness_of_transport_family sys L F.toTransportFamily hL hpaths
 
  /-
  Case A (Transportable bottleneck):
    You're in "TI/orbit" territory
-   â†’ A1 holds, entropy explodes
-   â†’ This is where the torus witness theorem matters
+   → A1 holds, entropy explodes
+   → This is where the torus witness theorem matters
 
  Case B (Non-transportable bottleneck):
    You're in "fracton/fractal operator" territory
-   â†’ A1 is not automatic
-   â†’ entropy story becomes subtler
-   â†’ This is where the escape routes matter
+   → A1 is not automatic
+   → entropy story becomes subtler
+   → This is where the escape routes matter
  -/
 
  inductive RelocatabilityClass where
@@ -723,724 +723,724 @@ def classify_bottleneck (transportable : Bool) : RelocatabilityClass :=
   if transportable then .transportable else .fracton_like
 end A1Localisable
 
-/-- A2: Entropy matches energy â†’ free-energy bounded -/
+/-- A2: Entropy matches energy → free-energy bounded -/
 axiom lemma_A2_free_energy :
-  âˆ€ sys : QMSystem,
-    has_log_barrier sys â†’
-    (âˆƒ C : â„, C > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ C * Real.log L) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ free_energy_bounded sys Tâ‚€
+  ∀ sys : QMSystem,
+    has_log_barrier sys →
+    (∃ C : ℝ, C > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ C * Real.log L) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ free_energy_bounded sys T₀
 
 theorem free_energy_bounded_at_explicit_threshold_of_log_bounds
-    (sys : QMSystem) (CE CS : â„) :
-    free_energy_consistent sys â†’
-    CE > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    CS > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
+    (sys : QMSystem) (CE CS : ℝ) :
+    free_energy_consistent sys →
+    CE > 0 →
+    (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    CS > 0 →
+    (∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
     free_energy_bounded sys (CE / CS + 1) := by
-  intro hfree hCE hEbound hCS hSbound hTâ‚€pos
-  let Tâ‚€ : â„ := CE / CS + 1
-  have hTâ‚€_gt : Tâ‚€ > CE / CS := by
-    dsimp [Tâ‚€]
+  intro hfree hCE hEbound hCS hSbound hT₀pos
+  let T₀ : ℝ := CE / CS + 1
+  have hT₀_gt : T₀ > CE / CS := by
+    dsimp [T₀]
     linarith
-  let C : â„ := max (max (sys.freeEnergyBarrier 0 Tâ‚€) (sys.freeEnergyBarrier 1 Tâ‚€)) 0
-  refine âŸ¨C, ?_âŸ©
+  let C : ℝ := max (max (sys.freeEnergyBarrier 0 T₀) (sys.freeEnergyBarrier 1 T₀)) 0
+  refine ⟨C, ?_⟩
   intro L
   by_cases h0 : L = 0
-  Â· subst h0
+  · subst h0
     dsimp [C]
     exact le_trans (le_max_left _ _) (le_max_left _ _)
   by_cases h1 : L = 1
-  Â· subst h1
+  · subst h1
     dsimp [C]
     exact le_trans (le_max_right _ _) (le_max_left _ _)
   have hL : L > 1 := by omega
-  have h_free : sys.freeEnergyBarrier L Tâ‚€ = sys.energyBarrier L - Tâ‚€ * sys.pathEntropy L :=
-    hfree L Tâ‚€ hTâ‚€pos
+  have h_free : sys.freeEnergyBarrier L T₀ = sys.energyBarrier L - T₀ * sys.pathEntropy L :=
+    hfree L T₀ hT₀pos
   have h_energy := hEbound L hL
   have h_entropy := hSbound L hL
-  have hstep : sys.freeEnergyBarrier L Tâ‚€ â‰¤ CE * Real.log L - Tâ‚€ * (CS * Real.log L) := by
+  have hstep : sys.freeEnergyBarrier L T₀ ≤ CE * Real.log L - T₀ * (CS * Real.log L) := by
     rw [h_free]
-    nlinarith [h_energy, h_entropy, hTâ‚€pos]
-  have hcrit0 : CE * Real.log L - Tâ‚€ * CS * Real.log L â‰¤ 0 :=
-    free_energy_bounded_above_critical_T CE CS hCE hCS Tâ‚€ hTâ‚€_gt L hL
-  have hcrit : CE * Real.log L - Tâ‚€ * (CS * Real.log L) â‰¤ 0 := by
+    nlinarith [h_energy, h_entropy, hT₀pos]
+  have hcrit0 : CE * Real.log L - T₀ * CS * Real.log L ≤ 0 :=
+    free_energy_bounded_above_critical_T CE CS hCE hCS T₀ hT₀_gt L hL
+  have hcrit : CE * Real.log L - T₀ * (CS * Real.log L) ≤ 0 := by
     simpa [mul_assoc] using hcrit0
-  have hC_nonneg : (0 : â„) â‰¤ C := by
+  have hC_nonneg : (0 : ℝ) ≤ C := by
     dsimp [C]
     exact le_max_right _ _
   linarith
 
 theorem lemma_A2_free_energy_explicit_log_bounds :
-  âˆ€ sys : QMSystem,
-    free_energy_consistent sys â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ free_energy_bounded sys Tâ‚€ := by
+  ∀ sys : QMSystem,
+    free_energy_consistent sys →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ free_energy_bounded sys T₀ := by
   intro sys hfree hE hS
-  rcases hE with âŸ¨CE, hCE, hEboundâŸ©
-  rcases hS with âŸ¨CS, hCS, hSboundâŸ©
-  let Tâ‚€ : â„ := CE / CS + 1
-  have hTâ‚€_pos : Tâ‚€ > 0 := by
-    dsimp [Tâ‚€]
+  rcases hE with ⟨CE, hCE, hEbound⟩
+  rcases hS with ⟨CS, hCS, hSbound⟩
+  let T₀ : ℝ := CE / CS + 1
+  have hT₀_pos : T₀ > 0 := by
+    dsimp [T₀]
     have hdiv : CE / CS > 0 := div_pos hCE hCS
     linarith
-  refine âŸ¨Tâ‚€, hTâ‚€_pos, ?_âŸ©
+  refine ⟨T₀, hT₀_pos, ?_⟩
   exact free_energy_bounded_at_explicit_threshold_of_log_bounds sys CE CS hfree hCE hEbound hCS hSbound
 
 /-- Physical axiom: Spectral gap from bounded free-energy barrier.
     (Diaconis-Stroock canonical path bound / Olivieri-Vares metastability theory)
 
     For Davies or Glauber dynamics on a 3D lattice: if the free-energy barrier
-    Î”F(L,T) is uniformly bounded by B for all L at temperature T, then the
-    spectral gap satisfies Î»â‚ â‰¥ 1/poly(n) where n = Î˜(LÂ³) is the system size.
-    This gives Ï„_mix â‰¤ poly(L) at inverse temperature Î² = 1/T.
+    ΔF(L,T) is uniformly bounded by B for all L at temperature T, then the
+    spectral gap satisfies λ₁ ≥ 1/poly(n) where n = Θ(L³) is the system size.
+    This gives τ_mix ≤ poly(L) at inverse temperature β = 1/T.
 
     Justified by: Diaconis-Stroock (1991), Jerrum-Sinclair (1989),
     Olivieri-Vares (2005, Ch. 6), Martinelli (1999). -/
 axiom spectral_gap_bound :
-  âˆ€ sys : QMSystem,
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    âˆ€ (T : â„) (B : â„), T > 0 â†’
-    (âˆ€ L : â„•, sys.freeEnergyBarrier L T â‰¤ B) â†’
-    âˆƒ k : â„•, âˆ€ L : â„•, sys.memoryTime L (1 / T) â‰¤ (L : â„) ^ k
+  ∀ sys : QMSystem,
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    ∀ (T : ℝ) (B : ℝ), T > 0 →
+    (∀ L : ℕ, sys.freeEnergyBarrier L T ≤ B) →
+    ∃ k : ℕ, ∀ L : ℕ, sys.memoryTime L (1 / T) ≤ (L : ℝ) ^ k
 
-/-- Physical axiom: Memory time is monotone non-decreasing in Î².
-    Lower temperature (higher Î²) means slower thermalization, hence
+/-- Physical axiom: Memory time is monotone non-decreasing in β.
+    Lower temperature (higher β) means slower thermalization, hence
     longer memory time. This is a standard property of detailed-balance
-    dynamics: the Arrhenius law Ï„ ~ e^{Î²Î”E} is increasing in Î². -/
+    dynamics: the Arrhenius law τ ~ e^{βΔE} is increasing in β. -/
 axiom memoryTime_mono_beta :
-  âˆ€ sys : QMSystem,
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    âˆ€ L : â„•, âˆ€ Î²â‚ Î²â‚‚ : â„, 0 < Î²â‚ â†’ Î²â‚ â‰¤ Î²â‚‚ â†’
-      sys.memoryTime L Î²â‚ â‰¤ sys.memoryTime L Î²â‚‚
+  ∀ sys : QMSystem,
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    ∀ L : ℕ, ∀ β₁ β₂ : ℝ, 0 < β₁ → β₁ ≤ β₂ →
+      sys.memoryTime L β₁ ≤ sys.memoryTime L β₂
 
 /-- Physical axiom: Arrhenius bound for log-barrier systems.
-    For Davies/Glauber dynamics with Î”E(L) = O(log L), the mixing time
-    satisfies Ï„(L,Î²) â‰¤ poly(L) Â· e^{Î²Â·Î”E(L)} â‰¤ poly(L) Â· L^{Î²C} = L^{O(1)}.
-    That is, for any fixed Î², the lifetime is polynomial in L.
+    For Davies/Glauber dynamics with ΔE(L) = O(log L), the mixing time
+    satisfies τ(L,β) ≤ poly(L) · e^{β·ΔE(L)} ≤ poly(L) · L^{βC} = L^{O(1)}.
+    That is, for any fixed β, the lifetime is polynomial in L.
 
-    Note the quantifier order: âˆ€ Î², âˆƒ k (the polynomial degree depends on Î²).
-    This is physically correct â€” lower T (higher Î²) gives higher polynomial
+    Note the quantifier order: ∀ β, ∃ k (the polynomial degree depends on β).
+    This is physically correct — lower T (higher β) gives higher polynomial
     degree, but it remains polynomial for any fixed temperature.
 
-    Justified by: the canonical path method gives Ï„_mix â‰¤ n Â· e^{Î²Â·Î”E_max} Â· â„“_max
-    where n = poly(L) (states), â„“_max = poly(L) (max path length),
-    and Î”E_max = O(log L). So Ï„_mix â‰¤ poly(L) Â· L^{Î²C} = L^{O(1)}. -/
+    Justified by: the canonical path method gives τ_mix ≤ n · e^{β·ΔE_max} · ℓ_max
+    where n = poly(L) (states), ℓ_max = poly(L) (max path length),
+    and ΔE_max = O(log L). So τ_mix ≤ poly(L) · L^{βC} = L^{O(1)}. -/
 axiom log_barrier_poly_lifetime :
-  âˆ€ sys : QMSystem,
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    has_log_barrier sys â†’
-    âˆ€ Î² : â„, Î² > 0 â†’ âˆƒ k : â„•, âˆ€ L : â„•, sys.memoryTime L Î² â‰¤ (L : â„) ^ k
+  ∀ sys : QMSystem,
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    has_log_barrier sys →
+    ∀ β : ℝ, β > 0 → ∃ k : ℕ, ∀ L : ℕ, sys.memoryTime L β ≤ (L : ℝ) ^ k
 
-/-- A3: Bounded free-energy at Tâ‚€ â†’ polynomial mixing for all T â‰¥ Tâ‚€.
+/-- A3: Bounded free-energy at T₀ → polynomial mixing for all T ≥ T₀.
     THEOREM (previously axiom): derived from spectral_gap_bound and
     memoryTime_mono_beta.
 
-    At Tâ‚€, the spectral gap bound gives poly mixing at Î²â‚€ = 1/Tâ‚€.
-    For T â‰¥ Tâ‚€ (i.e., Î² â‰¤ Î²â‚€), monotonicity gives the same bound.
+    At T₀, the spectral gap bound gives poly mixing at β₀ = 1/T₀.
+    For T ≥ T₀ (i.e., β ≤ β₀), monotonicity gives the same bound.
     This provides the conceptual bridge between free-energy analysis
     and mixing time, complementing log_barrier_poly_lifetime. -/
 theorem lemma_A3_mixing :
-  âˆ€ sys : QMSystem,
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    âˆ€ Tâ‚€ : â„, Tâ‚€ > 0 â†’ free_energy_bounded sys Tâ‚€ â†’
-    âˆƒ k : â„•, âˆ€ L : â„•, âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-      sys.memoryTime L Î² â‰¤ (L : â„) ^ k := by
-  intro sys h_dyn Tâ‚€ hTâ‚€ h_bounded
-  obtain âŸ¨B, hBâŸ© := h_bounded hTâ‚€
-  obtain âŸ¨kâ‚€, hkâ‚€âŸ© := spectral_gap_bound sys h_dyn Tâ‚€ B hTâ‚€ hB
-  exact âŸ¨kâ‚€, fun L Î² hÎ² hÎ²_le =>
-    le_trans (memoryTime_mono_beta sys h_dyn L Î² (1 / Tâ‚€) hÎ² hÎ²_le) (hkâ‚€ L)âŸ©
+  ∀ sys : QMSystem,
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    ∀ T₀ : ℝ, T₀ > 0 → free_energy_bounded sys T₀ →
+    ∃ k : ℕ, ∀ L : ℕ, ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+      sys.memoryTime L β ≤ (L : ℝ) ^ k := by
+  intro sys h_dyn T₀ hT₀ h_bounded
+  obtain ⟨B, hB⟩ := h_bounded hT₀
+  obtain ⟨k₀, hk₀⟩ := spectral_gap_bound sys h_dyn T₀ B hT₀ hB
+  exact ⟨k₀, fun L β hβ hβ_le =>
+    le_trans (memoryTime_mono_beta sys h_dyn L β (1 / T₀) hβ hβ_le) (hk₀ L)⟩
 
 theorem high_temp_poly_lifetime_of_explicit_log_bounds :
-  âˆ€ sys : QMSystem,
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆƒ k : â„•,
-      âˆ€ L : â„•, âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-        sys.memoryTime L Î² â‰¤ (L : â„) ^ k := by
+  ∀ sys : QMSystem,
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∃ k : ℕ,
+      ∀ L : ℕ, ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+        sys.memoryTime L β ≤ (L : ℝ) ^ k := by
   intro sys hfree h_dyn hE hS
-  obtain âŸ¨Tâ‚€, hTâ‚€, hboundedâŸ© := lemma_A2_free_energy_explicit_log_bounds sys hfree hE hS
-  obtain âŸ¨k, hkâŸ© := lemma_A3_mixing sys h_dyn Tâ‚€ hTâ‚€ hbounded
-  exact âŸ¨Tâ‚€, hTâ‚€, k, hkâŸ©
+  obtain ⟨T₀, hT₀, hbounded⟩ := lemma_A2_free_energy_explicit_log_bounds sys hfree hE hS
+  obtain ⟨k, hk⟩ := lemma_A3_mixing sys h_dyn T₀ hT₀ hbounded
+  exact ⟨T₀, hT₀, k, hk⟩
 
 theorem high_temp_poly_lifetime_below_explicit_threshold_of_log_bounds
-    (sys : QMSystem) (CE CS : â„) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    CE > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    CS > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆƒ k : â„•, âˆ€ L : â„•, âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / (CE / CS + 1) â†’
-      sys.memoryTime L Î² â‰¤ (L : â„) ^ k := by
+    (sys : QMSystem) (CE CS : ℝ) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    CE > 0 →
+    (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    CS > 0 →
+    (∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∃ k : ℕ, ∀ L : ℕ, ∀ β : ℝ, 0 < β → β ≤ 1 / (CE / CS + 1) →
+      sys.memoryTime L β ≤ (L : ℝ) ^ k := by
   intro hfree h_dyn hCE hEbound hCS hSbound
-  have hTâ‚€ : CE / CS + 1 > 0 := by
+  have hT₀ : CE / CS + 1 > 0 := by
     have hdiv : CE / CS > 0 := div_pos hCE hCS
     linarith
-  exact lemma_A3_mixing sys h_dyn (CE / CS + 1) hTâ‚€
+  exact lemma_A3_mixing sys h_dyn (CE / CS + 1) hT₀
     (free_energy_bounded_at_explicit_threshold_of_log_bounds sys CE CS hfree hCE hEbound hCS hSbound)
 
-theorem not_superpolynomial_at_fixed_beta_of_poly_bound (sys : QMSystem) (Î² : â„) :
-    (âˆƒ k : â„•, âˆ€ L : â„•, sys.memoryTime L Î² â‰¤ (L : â„) ^ k) â†’
-    Â¬(âˆ€ k : â„•, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’ sys.memoryTime L Î² > (L : â„) ^ k) := by
+theorem not_superpolynomial_at_fixed_beta_of_poly_bound (sys : QMSystem) (β : ℝ) :
+    (∃ k : ℕ, ∀ L : ℕ, sys.memoryTime L β ≤ (L : ℝ) ^ k) →
+    ¬(∀ k : ℕ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ → sys.memoryTime L β > (L : ℝ) ^ k) := by
   intro hpoly hsuper
-  rcases hpoly with âŸ¨k, hkâŸ©
-  obtain âŸ¨Lâ‚€, hLâ‚€âŸ© := hsuper k
-  have h1 := hLâ‚€ (Lâ‚€ + 1) (by omega)
-  have h2 := hk (Lâ‚€ + 1)
+  rcases hpoly with ⟨k, hk⟩
+  obtain ⟨L₀, hL₀⟩ := hsuper k
+  have h1 := hL₀ (L₀ + 1) (by omega)
+  have h2 := hk (L₀ + 1)
   linarith
 
-theorem not_superpolynomial_lifetime_at_beta_of_poly_bound (sys : QMSystem) (Î² : â„) :
-    (âˆƒ k : â„•, âˆ€ L : â„•, sys.memoryTime L Î² â‰¤ (L : â„) ^ k) â†’
-    Â¬superpolynomial_lifetime_at_beta sys Î² := by
+theorem not_superpolynomial_lifetime_at_beta_of_poly_bound (sys : QMSystem) (β : ℝ) :
+    (∃ k : ℕ, ∀ L : ℕ, sys.memoryTime L β ≤ (L : ℝ) ^ k) →
+    ¬superpolynomial_lifetime_at_beta sys β := by
   intro hpoly hsuper
-  rcases hsuper with âŸ¨hÎ², hgrowthâŸ©
-  exact not_superpolynomial_at_fixed_beta_of_poly_bound sys Î² hpoly hgrowth
+  rcases hsuper with ⟨hβ, hgrowth⟩
+  exact not_superpolynomial_at_fixed_beta_of_poly_bound sys β hpoly hgrowth
 
 theorem not_superpolynomial_lifetime_upto_beta_of_window
-    (sys : QMSystem) (Î²max : â„) :
-    (âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ Î²max â†’ Â¬superpolynomial_lifetime_at_beta sys Î²) â†’
-    Â¬superpolynomial_lifetime_upto_beta sys Î²max := by
+    (sys : QMSystem) (βmax : ℝ) :
+    (∀ β : ℝ, 0 < β → β ≤ βmax → ¬superpolynomial_lifetime_at_beta sys β) →
+    ¬superpolynomial_lifetime_upto_beta sys βmax := by
   intro hwindow hupto
-  rcases hupto with âŸ¨Î², hÎ²max, hsuperâŸ©
-  exact hwindow Î² hsuper.1 hÎ²max hsuper
+  rcases hupto with ⟨β, hβmax, hsuper⟩
+  exact hwindow β hsuper.1 hβmax hsuper
 
 theorem superpolynomial_lifetime_upto_beta_mono
-    (sys : QMSystem) {Î²â‚ Î²â‚‚ : â„} :
-    Î²â‚ â‰¤ Î²â‚‚ â†’
-    superpolynomial_lifetime_upto_beta sys Î²â‚ â†’
-    superpolynomial_lifetime_upto_beta sys Î²â‚‚ := by
+    (sys : QMSystem) {β₁ β₂ : ℝ} :
+    β₁ ≤ β₂ →
+    superpolynomial_lifetime_upto_beta sys β₁ →
+    superpolynomial_lifetime_upto_beta sys β₂ := by
   intro hle hupto
-  rcases hupto with âŸ¨Î², hÎ²â‚, hsuperâŸ©
-  exact âŸ¨Î², le_trans hÎ²â‚ hle, hsuperâŸ©
+  rcases hupto with ⟨β, hβ₁, hsuper⟩
+  exact ⟨β, le_trans hβ₁ hle, hsuper⟩
 
 theorem not_superpolynomial_lifetime_upto_beta_of_le
-    (sys : QMSystem) {Î²â‚ Î²â‚‚ : â„} :
-    Î²â‚ â‰¤ Î²â‚‚ â†’
-    Â¬superpolynomial_lifetime_upto_beta sys Î²â‚‚ â†’
-    Â¬superpolynomial_lifetime_upto_beta sys Î²â‚ := by
+    (sys : QMSystem) {β₁ β₂ : ℝ} :
+    β₁ ≤ β₂ →
+    ¬superpolynomial_lifetime_upto_beta sys β₂ →
+    ¬superpolynomial_lifetime_upto_beta sys β₁ := by
   intro hle hnot hupto
   exact hnot (superpolynomial_lifetime_upto_beta_mono sys hle hupto)
 
 theorem high_temp_attack_vector_A_of_explicit_log_bounds :
-  âˆ€ sys : QMSystem,
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§
-      âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-        Â¬(âˆ€ k : â„•, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’ sys.memoryTime L Î² > (L : â„) ^ k) := by
+  ∀ sys : QMSystem,
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧
+      ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+        ¬(∀ k : ℕ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ → sys.memoryTime L β > (L : ℝ) ^ k) := by
   intro sys hfree h_dyn hE hS
-  obtain âŸ¨Tâ‚€, hTâ‚€, k, hkâŸ© := high_temp_poly_lifetime_of_explicit_log_bounds sys hfree h_dyn hE hS
-  refine âŸ¨Tâ‚€, hTâ‚€, ?_âŸ©
-  intro Î² hÎ² hÎ²_le
-  apply not_superpolynomial_at_fixed_beta_of_poly_bound sys Î²
-  exact âŸ¨k, fun L => hk L Î² hÎ² hÎ²_leâŸ©
+  obtain ⟨T₀, hT₀, k, hk⟩ := high_temp_poly_lifetime_of_explicit_log_bounds sys hfree h_dyn hE hS
+  refine ⟨T₀, hT₀, ?_⟩
+  intro β hβ hβ_le
+  apply not_superpolynomial_at_fixed_beta_of_poly_bound sys β
+  exact ⟨k, fun L => hk L β hβ hβ_le⟩
 
 theorem high_temp_window_not_superpolynomial_of_explicit_log_bounds :
-  âˆ€ sys : QMSystem,
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-      Â¬superpolynomial_lifetime_at_beta sys Î² := by
+  ∀ sys : QMSystem,
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+      ¬superpolynomial_lifetime_at_beta sys β := by
   intro sys hfree h_dyn hE hS
-  obtain âŸ¨Tâ‚€, hTâ‚€, k, hkâŸ© := high_temp_poly_lifetime_of_explicit_log_bounds sys hfree h_dyn hE hS
-  refine âŸ¨Tâ‚€, hTâ‚€, ?_âŸ©
-  intro Î² hÎ² hÎ²_le
-  apply not_superpolynomial_lifetime_at_beta_of_poly_bound sys Î²
-  exact âŸ¨k, fun L => hk L Î² hÎ² hÎ²_leâŸ©
+  obtain ⟨T₀, hT₀, k, hk⟩ := high_temp_poly_lifetime_of_explicit_log_bounds sys hfree h_dyn hE hS
+  refine ⟨T₀, hT₀, ?_⟩
+  intro β hβ hβ_le
+  apply not_superpolynomial_lifetime_at_beta_of_poly_bound sys β
+  exact ⟨k, fun L => hk L β hβ hβ_le⟩
 
 theorem high_temp_window_not_superpolynomial_upto_beta_of_explicit_log_bounds :
-  âˆ€ sys : QMSystem,
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ Â¬superpolynomial_lifetime_upto_beta sys (1 / Tâ‚€) := by
+  ∀ sys : QMSystem,
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ¬superpolynomial_lifetime_upto_beta sys (1 / T₀) := by
   intro sys hfree h_dyn hE hS
-  obtain âŸ¨Tâ‚€, hTâ‚€, hwindowâŸ© :=
+  obtain ⟨T₀, hT₀, hwindow⟩ :=
     high_temp_window_not_superpolynomial_of_explicit_log_bounds sys hfree h_dyn hE hS
-  refine âŸ¨Tâ‚€, hTâ‚€, ?_âŸ©
-  exact not_superpolynomial_lifetime_upto_beta_of_window sys (1 / Tâ‚€) hwindow
+  refine ⟨T₀, hT₀, ?_⟩
+  exact not_superpolynomial_lifetime_upto_beta_of_window sys (1 / T₀) hwindow
 
 theorem high_temp_superpolynomial_obstruction_of_explicit_log_bounds :
-  âˆ€ sys : QMSystem,
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
+  ∀ sys : QMSystem,
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
     has_high_temp_superpolynomial_obstruction sys := by
   intro sys hfree h_dyn hE hS
-  obtain âŸ¨Tâ‚€, hTâ‚€, hnotâŸ© :=
+  obtain ⟨T₀, hT₀, hnot⟩ :=
     high_temp_window_not_superpolynomial_upto_beta_of_explicit_log_bounds sys hfree h_dyn hE hS
-  refine âŸ¨1 / Tâ‚€, one_div_pos.mpr hTâ‚€, ?_âŸ©
+  refine ⟨1 / T₀, one_div_pos.mpr hT₀, ?_⟩
   simpa using hnot
 
 theorem smaller_beta_window_not_superpolynomial_of_explicit_log_bounds :
-  âˆ€ sys : QMSystem,
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆ€ Î²max : â„, 0 < Î²max â†’ Î²max â‰¤ 1 / Tâ‚€ â†’
-      Â¬superpolynomial_lifetime_upto_beta sys Î²max := by
+  ∀ sys : QMSystem,
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∀ βmax : ℝ, 0 < βmax → βmax ≤ 1 / T₀ →
+      ¬superpolynomial_lifetime_upto_beta sys βmax := by
   intro sys hfree h_dyn hE hS
-  obtain âŸ¨Tâ‚€, hTâ‚€, hnotâŸ© :=
+  obtain ⟨T₀, hT₀, hnot⟩ :=
     high_temp_window_not_superpolynomial_upto_beta_of_explicit_log_bounds sys hfree h_dyn hE hS
-  refine âŸ¨Tâ‚€, hTâ‚€, ?_âŸ©
-  intro Î²max _hÎ²max_pos hÎ²max
-  exact not_superpolynomial_lifetime_upto_beta_of_le sys hÎ²max hnot
+  refine ⟨T₀, hT₀, ?_⟩
+  intro βmax _hβmax_pos hβmax
+  exact not_superpolynomial_lifetime_upto_beta_of_le sys hβmax hnot
 
 theorem smaller_beta_window_not_superpolynomial_of_explicit_threshold
-    (sys : QMSystem) (CE CS : â„) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    CE > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    CS > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L) â†’
-    âˆ€ Î²max : â„, 0 < Î²max â†’ Î²max â‰¤ 1 / (CE / CS + 1) â†’
-      Â¬superpolynomial_lifetime_upto_beta sys Î²max := by
-  intro hfree h_dyn hCE hEbound hCS hSbound Î²max hÎ²max_pos hÎ²max
-  obtain âŸ¨k, hkâŸ© := high_temp_poly_lifetime_below_explicit_threshold_of_log_bounds
+    (sys : QMSystem) (CE CS : ℝ) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    CE > 0 →
+    (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    CS > 0 →
+    (∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L) →
+    ∀ βmax : ℝ, 0 < βmax → βmax ≤ 1 / (CE / CS + 1) →
+      ¬superpolynomial_lifetime_upto_beta sys βmax := by
+  intro hfree h_dyn hCE hEbound hCS hSbound βmax hβmax_pos hβmax
+  obtain ⟨k, hk⟩ := high_temp_poly_lifetime_below_explicit_threshold_of_log_bounds
     sys CE CS hfree h_dyn hCE hEbound hCS hSbound
-  apply not_superpolynomial_lifetime_upto_beta_of_window sys Î²max
-  intro Î² hÎ² hÎ²_le hsuper
-  apply not_superpolynomial_lifetime_at_beta_of_poly_bound sys Î²
-  Â· exact âŸ¨k, fun L => hk L Î² hÎ² (le_trans hÎ²_le hÎ²max)âŸ©
-  Â· exact hsuper
+  apply not_superpolynomial_lifetime_upto_beta_of_window sys βmax
+  intro β hβ hβ_le hsuper
+  apply not_superpolynomial_lifetime_at_beta_of_poly_bound sys β
+  · exact ⟨k, fun L => hk L β hβ (le_trans hβ_le hβmax)⟩
+  · exact hsuper
 
 theorem path_entropy_log_lower_bound_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L := by
   intro hpaths
-  refine âŸ¨3, by positivity, ?_âŸ©
+  refine ⟨3, by positivity, ?_⟩
   intro L hL
-  have hN : A1Localisable.torus_path_count L (F L).toTransportFamily â‰¥ A1Localisable.torus_center_count L := by
+  have hN : A1Localisable.torus_path_count L (F L).toTransportFamily ≥ A1Localisable.torus_center_count L := by
     exact le_of_eq (Eq.symm (A1Localisable.path_count_torus_of_low_barrier_transport_family L (F L)))
-  have hcount : Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) â‰¥ 3 * Real.log L := by
+  have hcount : Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) ≥ 3 * Real.log L := by
     simpa [A1Localisable.torus_center_count] using
       A1Localisable.entropy_bound_torus L
         (A1Localisable.torus_path_count L (F L).toTransportFamily) hL hN
   calc
-    sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) := hpaths L hL
-    _ â‰¥ 3 * Real.log L := hcount
+    sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) := hpaths L hL
+    _ ≥ 3 * Real.log L := hcount
 
 theorem path_entropy_three_log_lower_bound_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ 3 * Real.log L := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ 3 * Real.log L := by
   intro hpaths L hL
-  have hN : A1Localisable.torus_path_count L (F L).toTransportFamily â‰¥ A1Localisable.torus_center_count L := by
+  have hN : A1Localisable.torus_path_count L (F L).toTransportFamily ≥ A1Localisable.torus_center_count L := by
     exact le_of_eq (Eq.symm (A1Localisable.path_count_torus_of_low_barrier_transport_family L (F L)))
-  have hcount : Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) â‰¥ 3 * Real.log L := by
+  have hcount : Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) ≥ 3 * Real.log L := by
     simpa [A1Localisable.torus_center_count] using
       A1Localisable.entropy_bound_torus L
         (A1Localisable.torus_path_count L (F L).toTransportFamily) hL hN
   calc
-    sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) := hpaths L hL
-    _ â‰¥ 3 * Real.log L := hcount
+    sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily) := hpaths L hL
+    _ ≥ 3 * Real.log L := hcount
 
 theorem high_temp_poly_lifetime_below_torus_threshold_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) (CE : â„) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    CE > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ k : â„•, âˆ€ L : â„•, âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / (CE / 3 + 1) â†’
-      sys.memoryTime L Î² â‰¤ (L : â„) ^ k := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) (CE : ℝ) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    CE > 0 →
+    (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ k : ℕ, ∀ L : ℕ, ∀ β : ℝ, 0 < β → β ≤ 1 / (CE / 3 + 1) →
+      sys.memoryTime L β ≤ (L : ℝ) ^ k := by
   intro hfree h_dyn hCE hEbound hpaths
   exact high_temp_poly_lifetime_below_explicit_threshold_of_log_bounds sys CE 3
     hfree h_dyn hCE hEbound (by positivity)
     (path_entropy_three_log_lower_bound_of_low_barrier_torus_family sys F hpaths)
 
 theorem smaller_beta_window_not_superpolynomial_of_torus_explicit_threshold
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) (CE : â„) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    CE > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆ€ Î²max : â„, 0 < Î²max â†’ Î²max â‰¤ 1 / (CE / 3 + 1) â†’
-      Â¬superpolynomial_lifetime_upto_beta sys Î²max := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) (CE : ℝ) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    CE > 0 →
+    (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∀ βmax : ℝ, 0 < βmax → βmax ≤ 1 / (CE / 3 + 1) →
+      ¬superpolynomial_lifetime_upto_beta sys βmax := by
   intro hfree h_dyn hCE hEbound hpaths
   exact smaller_beta_window_not_superpolynomial_of_explicit_threshold sys CE 3
     hfree h_dyn hCE hEbound (by positivity)
     (path_entropy_three_log_lower_bound_of_low_barrier_torus_family sys F hpaths)
 
 theorem high_temp_poly_lifetime_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆƒ k : â„•,
-      âˆ€ L : â„•, âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-        sys.memoryTime L Î² â‰¤ (L : â„) ^ k := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∃ k : ℕ,
+      ∀ L : ℕ, ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+        sys.memoryTime L β ≤ (L : ℝ) ^ k := by
   intro hfree h_dyn hE hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_low_barrier_torus_family sys F hpaths
   exact high_temp_poly_lifetime_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_attack_vector_A_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§
-      âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-        Â¬(âˆ€ k : â„•, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’ sys.memoryTime L Î² > (L : â„) ^ k) := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧
+      ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+        ¬(∀ k : ℕ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ → sys.memoryTime L β > (L : ℝ) ^ k) := by
   intro hfree h_dyn hE hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_low_barrier_torus_family sys F hpaths
   exact high_temp_attack_vector_A_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_window_not_superpolynomial_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-      Â¬superpolynomial_lifetime_at_beta sys Î² := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+      ¬superpolynomial_lifetime_at_beta sys β := by
   intro hfree h_dyn hE hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_low_barrier_torus_family sys F hpaths
   exact high_temp_window_not_superpolynomial_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_window_not_superpolynomial_upto_beta_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ Â¬superpolynomial_lifetime_upto_beta sys (1 / Tâ‚€) := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ¬superpolynomial_lifetime_upto_beta sys (1 / T₀) := by
   intro hfree h_dyn hE hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_low_barrier_torus_family sys F hpaths
   exact high_temp_window_not_superpolynomial_upto_beta_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_superpolynomial_obstruction_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
     has_high_temp_superpolynomial_obstruction sys := by
   intro hfree h_dyn hE hpaths
-  obtain âŸ¨Tâ‚€, hTâ‚€, hnotâŸ© :=
+  obtain ⟨T₀, hT₀, hnot⟩ :=
     high_temp_window_not_superpolynomial_upto_beta_of_low_barrier_torus_family sys F hfree h_dyn hE hpaths
-  refine âŸ¨1 / Tâ‚€, one_div_pos.mpr hTâ‚€, ?_âŸ©
+  refine ⟨1 / T₀, one_div_pos.mpr hT₀, ?_⟩
   simpa using hnot
 
 theorem smaller_beta_window_not_superpolynomial_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆ€ Î²max : â„, 0 < Î²max â†’ Î²max â‰¤ 1 / Tâ‚€ â†’
-      Â¬superpolynomial_lifetime_upto_beta sys Î²max := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∀ βmax : ℝ, 0 < βmax → βmax ≤ 1 / T₀ →
+      ¬superpolynomial_lifetime_upto_beta sys βmax := by
   intro hfree h_dyn hE hpaths
-  obtain âŸ¨Tâ‚€, hTâ‚€, hnotâŸ© :=
+  obtain ⟨T₀, hT₀, hnot⟩ :=
     high_temp_window_not_superpolynomial_upto_beta_of_low_barrier_torus_family sys F hfree h_dyn hE hpaths
-  refine âŸ¨Tâ‚€, hTâ‚€, ?_âŸ©
-  intro Î²max _hÎ²max_pos hÎ²max
-  exact not_superpolynomial_lifetime_upto_beta_of_le sys hÎ²max hnot
+  refine ⟨T₀, hT₀, ?_⟩
+  intro βmax _hβmax_pos hβmax
+  exact not_superpolynomial_lifetime_upto_beta_of_le sys hβmax hnot
 
 theorem path_entropy_log_lower_bound_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L := by
   intro hgrowth hgap hpaths
-  rcases hgrowth with âŸ¨Î±, hÎ±, hgrowthâŸ©
-  refine âŸ¨3 * Î±, by positivity, ?_âŸ©
+  rcases hgrowth with ⟨α, hα, hgrowth⟩
+  refine ⟨3 * α, by positivity, ?_⟩
   intro L hL
   have hgapL : L > 2 * r L := hgap L hL
-  have hN : A1Localisable.open_path_count L (r L) (F L) â‰¥ A1Localisable.open_center_count L (r L) := by
+  have hN : A1Localisable.open_path_count L (r L) (F L) ≥ A1Localisable.open_center_count L (r L) := by
     exact le_of_eq (Eq.symm (A1Localisable.path_count_open_of_transport_family L (r L) (F L)))
-  have hcount : Real.log (A1Localisable.open_path_count L (r L) (F L)) â‰¥
+  have hcount : Real.log (A1Localisable.open_path_count L (r L) (F L)) ≥
       3 * Real.log (L - 2 * r L) :=
     A1Localisable.entropy_bound_open L (r L)
       (A1Localisable.open_path_count L (r L) (F L)) hgapL hN
-  have hinterior : (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î± := hgrowth L hL
-  have hL_pos : (0 : â„) < (L : â„) := by
+  have hinterior : (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α := hgrowth L hL
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by
     exact_mod_cast Nat.lt_trans Nat.zero_lt_one hL
-  have hrpow_pos : (0 : â„) < (L : â„) ^ Î± := Real.rpow_pos_of_pos hL_pos Î±
-  have hcount' : Real.log (A1Localisable.open_path_count L (r L) (F L)) â‰¥
-      3 * Real.log ((((L - 2 * r L : â„•) : â„))) := by
+  have hrpow_pos : (0 : ℝ) < (L : ℝ) ^ α := Real.rpow_pos_of_pos hL_pos α
+  have hcount' : Real.log (A1Localisable.open_path_count L (r L) (F L)) ≥
+      3 * Real.log ((((L - 2 * r L : ℕ) : ℝ))) := by
     simpa [Nat.cast_sub (Nat.le_of_lt hgapL), Nat.cast_mul] using hcount
-  have hlog_interior : Real.log ((((L - 2 * r L : â„•) : â„))) â‰¥ Î± * Real.log (L : â„) := by
+  have hlog_interior : Real.log ((((L - 2 * r L : ℕ) : ℝ))) ≥ α * Real.log (L : ℝ) := by
     calc
-      Real.log ((((L - 2 * r L : â„•) : â„))) â‰¥ Real.log ((L : â„) ^ Î±) := by
+      Real.log ((((L - 2 * r L : ℕ) : ℝ))) ≥ Real.log ((L : ℝ) ^ α) := by
         exact Real.log_le_log hrpow_pos hinterior
-      _ = Î± * Real.log (L : â„) := Real.log_rpow hL_pos Î±
-  have hscaled : 3 * Real.log ((((L - 2 * r L : â„•) : â„))) â‰¥ 3 * (Î± * Real.log (L : â„)) := by
+      _ = α * Real.log (L : ℝ) := Real.log_rpow hL_pos α
+  have hscaled : 3 * Real.log ((((L - 2 * r L : ℕ) : ℝ))) ≥ 3 * (α * Real.log (L : ℝ)) := by
     nlinarith
   calc
-    sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L)) := hpaths L hL
-    _ â‰¥ 3 * Real.log ((((L - 2 * r L : â„•) : â„))) := hcount'
-    _ â‰¥ 3 * (Î± * Real.log (L : â„)) := hscaled
-    _ = (3 * Î±) * Real.log L := by ring
+    sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L)) := hpaths L hL
+    _ ≥ 3 * Real.log ((((L - 2 * r L : ℕ) : ℝ))) := hcount'
+    _ ≥ 3 * (α * Real.log (L : ℝ)) := hscaled
+    _ = (3 * α) * Real.log L := by ring
 
 theorem path_entropy_three_alpha_log_lower_bound_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L))
-    (Î± : â„) :
-    Î± > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ (3 * Î±) * Real.log L := by
-  intro hÎ± hgrowth hgap hpaths L hL
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L))
+    (α : ℝ) :
+    α > 0 →
+    (∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ (3 * α) * Real.log L := by
+  intro hα hgrowth hgap hpaths L hL
   have hgapL : L > 2 * r L := hgap L hL
-  have hN : A1Localisable.open_path_count L (r L) (F L) â‰¥ A1Localisable.open_center_count L (r L) := by
+  have hN : A1Localisable.open_path_count L (r L) (F L) ≥ A1Localisable.open_center_count L (r L) := by
     exact le_of_eq (Eq.symm (A1Localisable.path_count_open_of_transport_family L (r L) (F L)))
-  have hcount : Real.log (A1Localisable.open_path_count L (r L) (F L)) â‰¥
+  have hcount : Real.log (A1Localisable.open_path_count L (r L) (F L)) ≥
       3 * Real.log (L - 2 * r L) :=
     A1Localisable.entropy_bound_open L (r L)
       (A1Localisable.open_path_count L (r L) (F L)) hgapL hN
-  have hinterior : (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î± := hgrowth L hL
-  have hL_pos : (0 : â„) < (L : â„) := by
+  have hinterior : (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α := hgrowth L hL
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by
     exact_mod_cast Nat.lt_trans Nat.zero_lt_one hL
-  have hrpow_pos : (0 : â„) < (L : â„) ^ Î± := Real.rpow_pos_of_pos hL_pos Î±
-  have hcount' : Real.log (A1Localisable.open_path_count L (r L) (F L)) â‰¥
-      3 * Real.log ((((L - 2 * r L : â„•) : â„))) := by
+  have hrpow_pos : (0 : ℝ) < (L : ℝ) ^ α := Real.rpow_pos_of_pos hL_pos α
+  have hcount' : Real.log (A1Localisable.open_path_count L (r L) (F L)) ≥
+      3 * Real.log ((((L - 2 * r L : ℕ) : ℝ))) := by
     simpa [Nat.cast_sub (Nat.le_of_lt hgapL), Nat.cast_mul] using hcount
-  have hlog_interior : Real.log ((((L - 2 * r L : â„•) : â„))) â‰¥ Î± * Real.log (L : â„) := by
+  have hlog_interior : Real.log ((((L - 2 * r L : ℕ) : ℝ))) ≥ α * Real.log (L : ℝ) := by
     calc
-      Real.log ((((L - 2 * r L : â„•) : â„))) â‰¥ Real.log ((L : â„) ^ Î±) := by
+      Real.log ((((L - 2 * r L : ℕ) : ℝ))) ≥ Real.log ((L : ℝ) ^ α) := by
         exact Real.log_le_log hrpow_pos hinterior
-      _ = Î± * Real.log (L : â„) := Real.log_rpow hL_pos Î±
-  have hscaled : 3 * Real.log ((((L - 2 * r L : â„•) : â„))) â‰¥ 3 * (Î± * Real.log (L : â„)) := by
+      _ = α * Real.log (L : ℝ) := Real.log_rpow hL_pos α
+  have hscaled : 3 * Real.log ((((L - 2 * r L : ℕ) : ℝ))) ≥ 3 * (α * Real.log (L : ℝ)) := by
     nlinarith
   calc
-    sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L)) := hpaths L hL
-    _ â‰¥ 3 * Real.log ((((L - 2 * r L : â„•) : â„))) := hcount'
-    _ â‰¥ 3 * (Î± * Real.log (L : â„)) := hscaled
-    _ = (3 * Î±) * Real.log L := by ring
+    sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L)) := hpaths L hL
+    _ ≥ 3 * Real.log ((((L - 2 * r L : ℕ) : ℝ))) := hcount'
+    _ ≥ 3 * (α * Real.log (L : ℝ)) := hscaled
+    _ = (3 * α) * Real.log L := by ring
 
 theorem high_temp_poly_lifetime_below_open_threshold_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L))
-    (CE Î± : â„) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    CE > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    Î± > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ k : â„•, âˆ€ L : â„•, âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / (CE / (3 * Î±) + 1) â†’
-      sys.memoryTime L Î² â‰¤ (L : â„) ^ k := by
-  intro hfree h_dyn hCE hEbound hÎ± hgrowth hgap hpaths
-  exact high_temp_poly_lifetime_below_explicit_threshold_of_log_bounds sys CE (3 * Î±)
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L))
+    (CE α : ℝ) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    CE > 0 →
+    (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    α > 0 →
+    (∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ k : ℕ, ∀ L : ℕ, ∀ β : ℝ, 0 < β → β ≤ 1 / (CE / (3 * α) + 1) →
+      sys.memoryTime L β ≤ (L : ℝ) ^ k := by
+  intro hfree h_dyn hCE hEbound hα hgrowth hgap hpaths
+  exact high_temp_poly_lifetime_below_explicit_threshold_of_log_bounds sys CE (3 * α)
     hfree h_dyn hCE hEbound (by positivity)
-    (path_entropy_three_alpha_log_lower_bound_of_open_transport_family sys r F Î± hÎ± hgrowth hgap hpaths)
+    (path_entropy_three_alpha_log_lower_bound_of_open_transport_family sys r F α hα hgrowth hgap hpaths)
 
 theorem smaller_beta_window_not_superpolynomial_of_open_explicit_threshold
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L))
-    (CE Î± : â„) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    CE > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    Î± > 0 â†’
-    (âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆ€ Î²max : â„, 0 < Î²max â†’ Î²max â‰¤ 1 / (CE / (3 * Î±) + 1) â†’
-      Â¬superpolynomial_lifetime_upto_beta sys Î²max := by
-  intro hfree h_dyn hCE hEbound hÎ± hgrowth hgap hpaths
-  exact smaller_beta_window_not_superpolynomial_of_explicit_threshold sys CE (3 * Î±)
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L))
+    (CE α : ℝ) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    CE > 0 →
+    (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    α > 0 →
+    (∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∀ βmax : ℝ, 0 < βmax → βmax ≤ 1 / (CE / (3 * α) + 1) →
+      ¬superpolynomial_lifetime_upto_beta sys βmax := by
+  intro hfree h_dyn hCE hEbound hα hgrowth hgap hpaths
+  exact smaller_beta_window_not_superpolynomial_of_explicit_threshold sys CE (3 * α)
     hfree h_dyn hCE hEbound (by positivity)
-    (path_entropy_three_alpha_log_lower_bound_of_open_transport_family sys r F Î± hÎ± hgrowth hgap hpaths)
+    (path_entropy_three_alpha_log_lower_bound_of_open_transport_family sys r F α hα hgrowth hgap hpaths)
 
 theorem high_temp_poly_lifetime_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆƒ k : â„•,
-      âˆ€ L : â„•, âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-        sys.memoryTime L Î² â‰¤ (L : â„) ^ k := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∃ k : ℕ,
+      ∀ L : ℕ, ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+        sys.memoryTime L β ≤ (L : ℝ) ^ k := by
   intro hfree h_dyn hE hgrowth hgap hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_open_transport_family sys r F hgrowth hgap hpaths
   exact high_temp_poly_lifetime_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_attack_vector_A_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§
-      âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-        Â¬(âˆ€ k : â„•, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’ sys.memoryTime L Î² > (L : â„) ^ k) := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧
+      ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+        ¬(∀ k : ℕ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ → sys.memoryTime L β > (L : ℝ) ^ k) := by
   intro hfree h_dyn hE hgrowth hgap hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_open_transport_family sys r F hgrowth hgap hpaths
   exact high_temp_attack_vector_A_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_window_not_superpolynomial_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆ€ Î² : â„, 0 < Î² â†’ Î² â‰¤ 1 / Tâ‚€ â†’
-      Â¬superpolynomial_lifetime_at_beta sys Î² := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∀ β : ℝ, 0 < β → β ≤ 1 / T₀ →
+      ¬superpolynomial_lifetime_at_beta sys β := by
   intro hfree h_dyn hE hgrowth hgap hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_open_transport_family sys r F hgrowth hgap hpaths
   exact high_temp_window_not_superpolynomial_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_window_not_superpolynomial_upto_beta_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ Â¬superpolynomial_lifetime_upto_beta sys (1 / Tâ‚€) := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ¬superpolynomial_lifetime_upto_beta sys (1 / T₀) := by
   intro hfree h_dyn hE hgrowth hgap hpaths
-  have hS : âˆƒ CS : â„, CS > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ CS * Real.log L :=
+  have hS : ∃ CS : ℝ, CS > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ CS * Real.log L :=
     path_entropy_log_lower_bound_of_open_transport_family sys r F hgrowth hgap hpaths
   exact high_temp_window_not_superpolynomial_upto_beta_of_explicit_log_bounds sys hfree h_dyn hE hS
 
 theorem high_temp_superpolynomial_obstruction_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
     has_high_temp_superpolynomial_obstruction sys := by
   intro hfree h_dyn hE hgrowth hgap hpaths
-  obtain âŸ¨Tâ‚€, hTâ‚€, hnotâŸ© :=
+  obtain ⟨T₀, hT₀, hnot⟩ :=
     high_temp_window_not_superpolynomial_upto_beta_of_open_transport_family
       sys r F hfree h_dyn hE hgrowth hgap hpaths
-  refine âŸ¨1 / Tâ‚€, one_div_pos.mpr hTâ‚€, ?_âŸ©
+  refine ⟨1 / T₀, one_div_pos.mpr hT₀, ?_⟩
   simpa using hnot
 
 theorem smaller_beta_window_not_superpolynomial_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    free_energy_consistent sys â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ âˆ€ Î²max : â„, 0 < Î²max â†’ Î²max â‰¤ 1 / Tâ‚€ â†’
-      Â¬superpolynomial_lifetime_upto_beta sys Î²max := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    free_energy_consistent sys →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ ∀ βmax : ℝ, 0 < βmax → βmax ≤ 1 / T₀ →
+      ¬superpolynomial_lifetime_upto_beta sys βmax := by
   intro hfree h_dyn hE hgrowth hgap hpaths
-  obtain âŸ¨Tâ‚€, hTâ‚€, hnotâŸ© :=
+  obtain ⟨T₀, hT₀, hnot⟩ :=
     high_temp_window_not_superpolynomial_upto_beta_of_open_transport_family
       sys r F hfree h_dyn hE hgrowth hgap hpaths
-  refine âŸ¨Tâ‚€, hTâ‚€, ?_âŸ©
-  intro Î²max _hÎ²max_pos hÎ²max
-  exact not_superpolynomial_lifetime_upto_beta_of_le sys hÎ²max hnot
+  refine ⟨T₀, hT₀, ?_⟩
+  intro βmax _hβmax_pos hβmax
+  exact not_superpolynomial_lifetime_upto_beta_of_le sys hβmax hnot
 
 theorem lemma_A1_path_entropy_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ C : â„, C > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ C * Real.log L := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ C : ℝ, C > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ C * Real.log L := by
   intro hpaths
   exact path_entropy_log_lower_bound_of_low_barrier_torus_family sys F hpaths
 
 theorem lemma_A2_free_energy_of_low_barrier_torus_family
-    (sys : QMSystem) (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-    free_energy_consistent sys â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ free_energy_bounded sys Tâ‚€ := by
+    (sys : QMSystem) (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+    free_energy_consistent sys →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ free_energy_bounded sys T₀ := by
   intro hfree hE hpaths
-  have hS : âˆƒ C : â„, C > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ C * Real.log L :=
+  have hS : ∃ C : ℝ, C > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ C * Real.log L :=
     lemma_A1_path_entropy_of_low_barrier_torus_family sys F hpaths
   exact lemma_A2_free_energy_explicit_log_bounds sys hfree hE hS
 
 theorem lemma_A1_path_entropy_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ C : â„, C > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ C * Real.log L := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ C : ℝ, C > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ C * Real.log L := by
   intro hgrowth hgap hpaths
   exact path_entropy_log_lower_bound_of_open_transport_family sys r F hgrowth hgap hpaths
 
 theorem lemma_A2_free_energy_of_open_transport_family
-    (sys : QMSystem) (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L)) :
-    free_energy_consistent sys â†’
-    (âˆƒ CE : â„, CE > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) â†’
-    (âˆƒ Î± : â„, Î± > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) â†’
-    (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) â†’
-    (âˆ€ L : â„•, L > 1 â†’
-      sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
-    âˆƒ Tâ‚€ : â„, Tâ‚€ > 0 âˆ§ free_energy_bounded sys Tâ‚€ := by
+    (sys : QMSystem) (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L)) :
+    free_energy_consistent sys →
+    (∃ CE : ℝ, CE > 0 ∧ ∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) →
+    (∃ α : ℝ, α > 0 ∧ ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) →
+    (∀ L : ℕ, L > 1 → L > 2 * r L) →
+    (∀ L : ℕ, L > 1 →
+      sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
+    ∃ T₀ : ℝ, T₀ > 0 ∧ free_energy_bounded sys T₀ := by
   intro hfree hE hgrowth hgap hpaths
-  have hS : âˆƒ C : â„, C > 0 âˆ§ âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¥ C * Real.log L :=
+  have hS : ∃ C : ℝ, C > 0 ∧ ∀ L : ℕ, L > 1 → sys.pathEntropy L ≥ C * Real.log L :=
     lemma_A1_path_entropy_of_open_transport_family sys r F hgrowth hgap hpaths
   exact lemma_A2_free_energy_explicit_log_bounds sys hfree hE hS
 
 /-- A4: Polynomial lifetime at every temperature contradicts superpolynomial
     diverging lifetime at some temperature.
 
-    satisfies_diverging_lifetime_quant says: âˆƒ Î²â‚€ > 0, âˆ€ k, âˆƒ Lâ‚€, memoryTime > L^k.
-    The hypothesis says: âˆ€ Î² > 0, âˆƒ k, memoryTime â‰¤ L^k.
-    Instantiating at the adversarial Î²â‚€ gives a direct contradiction. -/
+    satisfies_diverging_lifetime_quant says: ∃ β₀ > 0, ∀ k, ∃ L₀, memoryTime > L^k.
+    The hypothesis says: ∀ β > 0, ∃ k, memoryTime ≤ L^k.
+    Instantiating at the adversarial β₀ gives a direct contradiction. -/
 theorem lemma_A4_poly_not_diverging :
-    âˆ€ sys : QMSystem,
-      (âˆ€ Î² : â„, Î² > 0 â†’ âˆƒ k : â„•, âˆ€ L : â„•, sys.memoryTime L Î² â‰¤ (L : â„) ^ k) â†’
-      Â¬satisfies_diverging_lifetime_quant sys := by
-  intro sys h_poly âŸ¨Î²â‚€, hÎ²â‚€, h_superâŸ©
-  obtain âŸ¨k, hkâŸ© := h_poly Î²â‚€ hÎ²â‚€
-  obtain âŸ¨Lâ‚€, hLâ‚€âŸ© := h_super k
-  have h1 := hLâ‚€ (Lâ‚€ + 1) (by omega)
-  have h2 := hk (Lâ‚€ + 1)
+    ∀ sys : QMSystem,
+      (∀ β : ℝ, β > 0 → ∃ k : ℕ, ∀ L : ℕ, sys.memoryTime L β ≤ (L : ℝ) ^ k) →
+      ¬satisfies_diverging_lifetime_quant sys := by
+  intro sys h_poly ⟨β₀, hβ₀, h_super⟩
+  obtain ⟨k, hk⟩ := h_poly β₀ hβ₀
+  obtain ⟨L₀, hL₀⟩ := h_super k
+  have h1 := hL₀ (L₀ + 1) (by omega)
+  have h2 := hk (L₀ + 1)
   linarith
 
 /-- Main Attack Vector A theorem (combines A1-A4).
@@ -1448,123 +1448,123 @@ theorem lemma_A4_poly_not_diverging :
     the Arrhenius bound gives polynomial lifetime at every temperature,
     contradicting the superpolynomial growth required for self-correction. -/
 theorem attack_vector_A :
-    âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      has_log_barrier sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      Â¬satisfies_diverging_lifetime_quant sys := by
+    ∀ sys : QMSystem,
+      sys.dim = 3 →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      has_log_barrier sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      ¬satisfies_diverging_lifetime_quant sys := by
   intro sys h_3D h_dyn h_log _h_passive _h_scalable
   exact lemma_A4_poly_not_diverging sys (log_barrier_poly_lifetime sys h_dyn h_log)
 
 theorem attack_vector_A_qualitative :
-    âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      has_log_barrier sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      lifetime_class_consistent sys â†’
-      Â¬satisfies_diverging_lifetime sys := by
+    ∀ sys : QMSystem,
+      sys.dim = 3 →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      has_log_barrier sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      lifetime_class_consistent sys →
+      ¬satisfies_diverging_lifetime sys := by
   intro sys h_3D h_dyn h_log h_passive h_scalable hcons
   exact not_diverging_of_not_quant_diverging sys hcons
     (attack_vector_A sys h_3D h_dyn h_log h_passive h_scalable)
 
 theorem log_barrier_implies_bounded_lifetime_attackA :
-    âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      has_log_barrier sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      lifetime_class_consistent sys â†’
-      Â¬satisfies_diverging_lifetime sys := by
+    ∀ sys : QMSystem,
+      sys.dim = 3 →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      has_log_barrier sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      lifetime_class_consistent sys →
+      ¬satisfies_diverging_lifetime sys := by
   intro sys h_3D h_dyn h_log h_passive h_scalable hcons
   exact attack_vector_A_qualitative sys h_3D h_dyn h_log h_passive h_scalable hcons
 
 theorem at_most_log_barrier_implies_bounded_lifetime_attackA
     (sys : QMSystem) :
-    sys.dim = 3 â†’
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-    has_at_most_log_barrier sys â†’
-    Â¬has_constant_barrier sys â†’
-    satisfies_local_passive sys â†’
-    satisfies_scalable sys â†’
-    lifetime_class_consistent sys â†’
-    Â¬satisfies_diverging_lifetime sys := by
+    sys.dim = 3 →
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+    has_at_most_log_barrier sys →
+    ¬has_constant_barrier sys →
+    satisfies_local_passive sys →
+    satisfies_scalable sys →
+    lifetime_class_consistent sys →
+    ¬satisfies_diverging_lifetime sys := by
   intro h_3D h_dyn hatmost hnotconst h_passive h_scalable hcons
   have hlog : has_log_barrier sys :=
     has_log_barrier_of_at_most_log_and_not_constant sys hatmost hnotconst
   exact log_barrier_implies_bounded_lifetime_attackA sys h_3D h_dyn hlog h_passive h_scalable hcons
 
 theorem main_conjecture_from_attack_A_qualitative :
-    âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      lifetime_class_consistent sys â†’
-      has_log_barrier sys â†’
-      Â¬satisfies_diverging_lifetime sys := by
+    ∀ sys : QMSystem,
+      sys.dim = 3 →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      lifetime_class_consistent sys →
+      has_log_barrier sys →
+      ¬satisfies_diverging_lifetime sys := by
   intro sys h_3D h_dyn h_passive h_scalable hcons h_log
   exact attack_vector_A_qualitative sys h_3D h_dyn h_log h_passive h_scalable hcons
 
 theorem scqm_3D_impossibility_from_attack_A_qualitative :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      sys.dim = 3 â†’
-      satisfies_scalable sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      has_log_barrier sys â†’
-      Â¬satisfies_diverging_lifetime sys := by
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      sys.dim = 3 →
+      satisfies_scalable sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      has_log_barrier sys →
+      ¬satisfies_diverging_lifetime sys := by
   intro sys h_passive h_3D h_scalable h_dyn hcons h_log
   exact attack_vector_A_qualitative sys h_3D h_dyn h_log h_passive h_scalable hcons
 
 theorem scqm_attackA_not_all_properties :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_diverging_lifetime sys â†’
-      sys.dim = 3 â†’
-      satisfies_scalable sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      has_log_barrier sys â†’
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_diverging_lifetime sys →
+      sys.dim = 3 →
+      satisfies_scalable sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      has_log_barrier sys →
       False := by
   intro sys h_passive h_diverging h_3D h_scalable h_dyn hcons h_log
   exact (scqm_3D_impossibility_from_attack_A_qualitative sys h_passive h_3D h_scalable h_dyn hcons h_log)
     h_diverging
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    PART 9: MAIN THEOREM â€” ATTACK VECTOR A VALIDATES CONJECTURE
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+/-! ═══════════════════════════════════════════════════════════════════════════
+    PART 9: MAIN THEOREM — ATTACK VECTOR A VALIDATES CONJECTURE
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 theorem main_conjecture_from_attack_A :
-    (âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      has_at_most_log_barrier sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      Â¬satisfies_diverging_lifetime sys) â†’
-    (âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      Â¬satisfies_diverging_lifetime sys) := by
+    (∀ sys : QMSystem,
+      sys.dim = 3 →
+      has_at_most_log_barrier sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      ¬satisfies_diverging_lifetime sys) →
+    (∀ sys : QMSystem,
+      sys.dim = 3 →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      ¬satisfies_diverging_lifetime sys) := by
   intro h_attack sys h_3D h_passive h_scalable
   have h_barrier := haah_3D_log_barrier sys h_3D h_passive h_scalable
   exact h_attack sys h_3D h_barrier h_passive h_scalable
 
 theorem main_conjecture_from_attack_A_regime :
-    âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      lifetime_class_consistent sys â†’
-      Â¬has_constant_barrier sys â†’
-      Â¬satisfies_diverging_lifetime sys := by
+    ∀ sys : QMSystem,
+      sys.dim = 3 →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      lifetime_class_consistent sys →
+      ¬has_constant_barrier sys →
+      ¬satisfies_diverging_lifetime sys := by
   intro sys h_3D h_dyn h_passive h_scalable hcons hnotconst
   have hatmost : has_at_most_log_barrier sys :=
     haah_3D_log_barrier sys h_3D h_passive h_scalable
@@ -1572,28 +1572,28 @@ theorem main_conjecture_from_attack_A_regime :
     h_3D h_dyn hatmost hnotconst h_passive h_scalable hcons
 
 theorem exact_3D_implies_satisfies_3D (sys : QMSystem) :
-    sys.dim = 3 â†’ satisfies_3D sys := by
+    sys.dim = 3 → satisfies_3D sys := by
   intro h_3D
   rw [satisfies_3D, h_3D]
 
 theorem scqm_3D_impossibility_from_attack_A_regime :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      sys.dim = 3 â†’
-      satisfies_scalable sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      Â¬has_constant_barrier sys â†’
-      Â¬satisfies_diverging_lifetime sys := by
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      sys.dim = 3 →
+      satisfies_scalable sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      ¬has_constant_barrier sys →
+      ¬satisfies_diverging_lifetime sys := by
   intro sys h_passive h_3D h_scalable h_dyn hcons hnotconst
   exact main_conjecture_from_attack_A_regime sys h_3D h_dyn h_passive h_scalable hcons hnotconst
 
 theorem log_barrier_of_haah_regime :
-    âˆ€ sys : QMSystem,
-      sys.dim = 3 â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      Â¬has_constant_barrier sys â†’
+    ∀ sys : QMSystem,
+      sys.dim = 3 →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      ¬has_constant_barrier sys →
       has_log_barrier sys := by
   intro sys h_3D h_passive h_scalable hnotconst
   have hatmost : has_at_most_log_barrier sys :=
@@ -1601,34 +1601,34 @@ theorem log_barrier_of_haah_regime :
   exact has_log_barrier_of_at_most_log_and_not_constant sys hatmost hnotconst
 
 theorem not_exact_2D_of_not_constant_barrier :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      Â¬has_constant_barrier sys â†’
-      sys.dim â‰  2 := by
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      ¬has_constant_barrier sys →
+      sys.dim ≠ 2 := by
   intro sys h_passive h_scalable hnotconst h_2D
   exact hnotconst (bravyi_terhal_2D sys h_2D h_passive h_scalable)
 
 theorem exact_2D_of_satisfies_3D_nontrivial_not_exact_3D :
-    âˆ€ sys : QMSystem,
-      satisfies_3D sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
-      sys.dim â‰  3 â†’
+    ∀ sys : QMSystem,
+      satisfies_3D sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
+      sys.dim ≠ 3 →
       sys.dim = 2 := by
   intro sys h_sub3D hne0 hne1 hne3
-  have hle3 : sys.dim â‰¤ 3 := by
+  have hle3 : sys.dim ≤ 3 := by
     simpa [satisfies_3D] using h_sub3D
   omega
 
 theorem constant_barrier_of_satisfies_3D_nontrivial_not_exact_3D :
-    âˆ€ sys : QMSystem,
-      satisfies_3D sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
-      sys.dim â‰  3 â†’
+    ∀ sys : QMSystem,
+      satisfies_3D sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
+      sys.dim ≠ 3 →
       has_constant_barrier sys := by
   intro sys h_sub3D h_passive h_scalable hne0 hne1 hne3
   have h_2D : sys.dim = 2 :=
@@ -1636,28 +1636,28 @@ theorem constant_barrier_of_satisfies_3D_nontrivial_not_exact_3D :
   exact bravyi_terhal_2D sys h_2D h_passive h_scalable
 
 theorem has_at_most_log_barrier_of_satisfies_3D_nontrivial :
-    âˆ€ sys : QMSystem,
-      satisfies_3D sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
+    ∀ sys : QMSystem,
+      satisfies_3D sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
       has_at_most_log_barrier sys := by
   intro sys h_sub3D h_passive h_scalable hne0 hne1
   by_cases h_3D : sys.dim = 3
-  Â· exact haah_3D_log_barrier sys h_3D h_passive h_scalable
-  Â· exact Or.inl <|
+  · exact haah_3D_log_barrier sys h_3D h_passive h_scalable
+  · exact Or.inl <|
       constant_barrier_of_satisfies_3D_nontrivial_not_exact_3D
         sys h_sub3D h_passive h_scalable hne0 hne1 h_3D
 
 theorem has_log_barrier_of_satisfies_3D_nonconstant_nontrivial :
-    âˆ€ sys : QMSystem,
-      satisfies_3D sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      Â¬has_constant_barrier sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
+    ∀ sys : QMSystem,
+      satisfies_3D sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      ¬has_constant_barrier sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
       has_log_barrier sys := by
   intro sys h_sub3D h_passive h_scalable hnotconst hne0 hne1
   exact has_log_barrier_of_at_most_log_and_not_constant sys
@@ -1665,32 +1665,32 @@ theorem has_log_barrier_of_satisfies_3D_nonconstant_nontrivial :
     hnotconst
 
 theorem exact_3D_of_satisfies_3D_nonconstant_nontrivial :
-    âˆ€ sys : QMSystem,
-      satisfies_3D sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      Â¬has_constant_barrier sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
+    ∀ sys : QMSystem,
+      satisfies_3D sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      ¬has_constant_barrier sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
       sys.dim = 3 := by
   intro sys h_sub3D h_passive h_scalable hnotconst hne0 hne1
-  have hle3 : sys.dim â‰¤ 3 := by
+  have hle3 : sys.dim ≤ 3 := by
     simpa [satisfies_3D] using h_sub3D
-  have hne2 : sys.dim â‰  2 :=
+  have hne2 : sys.dim ≠ 2 :=
     not_exact_2D_of_not_constant_barrier sys h_passive h_scalable hnotconst
   omega
 
 theorem scqm_3D_impossibility_from_attack_A_regime_of_satisfies_3D_nontrivial :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_3D sys â†’
-      satisfies_scalable sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      Â¬has_constant_barrier sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
-      Â¬satisfies_diverging_lifetime sys := by
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_3D sys →
+      satisfies_scalable sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      ¬has_constant_barrier sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
+      ¬satisfies_diverging_lifetime sys := by
   intro sys h_passive h_sub3D h_scalable h_dyn hcons hnotconst hne0 hne1
   have h_3D : sys.dim = 3 :=
     exact_3D_of_satisfies_3D_nonconstant_nontrivial sys
@@ -1698,9 +1698,9 @@ theorem scqm_3D_impossibility_from_attack_A_regime_of_satisfies_3D_nontrivial :
   exact scqm_3D_impossibility_from_attack_A_regime sys
     h_passive h_3D h_scalable h_dyn hcons hnotconst
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 10: N-PARTITE STRUCTURE
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 def prop_local_passive : NPartiteProperty QMSystem where
   property_name := "P1_LocalPassiveHamiltonian"
@@ -1727,10 +1727,10 @@ noncomputable def scqm_npartite : NPStruct QMSystem 4 := {
     else prop_scalable
   impossibility := by
     intro sys h_all
-    have h0 : prop_local_passive.holds sys := h_all âŸ¨0, by omegaâŸ©
-    have h1 : prop_diverging_lifetime.holds sys := h_all âŸ¨1, by omegaâŸ©
-    have h2 : prop_3D.holds sys := h_all âŸ¨2, by omegaâŸ©
-    have h3 : prop_scalable.holds sys := h_all âŸ¨3, by omegaâŸ©
+    have h0 : prop_local_passive.holds sys := h_all ⟨0, by omega⟩
+    have h1 : prop_diverging_lifetime.holds sys := h_all ⟨1, by omega⟩
+    have h2 : prop_3D.holds sys := h_all ⟨2, by omega⟩
+    have h3 : prop_scalable.holds sys := h_all ⟨3, by omega⟩
     simp only [prop_local_passive, prop_diverging_lifetime, prop_3D, prop_scalable] at *
     exact scqm_3D_impossibility sys h0 h2 h3 h1
 }
@@ -1742,7 +1742,7 @@ def prop_exact_3D : NPartiteProperty QMSystem where
 def prop_davies_or_glauber : NPartiteProperty QMSystem where
   property_name := "P5_DaviesOrGlauberDynamics"
   holds := fun sys =>
-    sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber
+    sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber
 
 def prop_log_barrier : NPartiteProperty QMSystem where
   property_name := "P6_LogBarrier"
@@ -1763,13 +1763,13 @@ noncomputable def scqm_attackA_npartite : NPStruct QMSystem 7 := {
     else prop_lifetime_consistent
   impossibility := by
     intro sys h_all
-    have h0 : prop_local_passive.holds sys := h_all âŸ¨0, by omegaâŸ©
-    have h1 : prop_diverging_lifetime.holds sys := h_all âŸ¨1, by omegaâŸ©
-    have h2 : prop_exact_3D.holds sys := h_all âŸ¨2, by omegaâŸ©
-    have h3 : prop_scalable.holds sys := h_all âŸ¨3, by omegaâŸ©
-    have h4 : prop_davies_or_glauber.holds sys := h_all âŸ¨4, by omegaâŸ©
-    have h5 : prop_log_barrier.holds sys := h_all âŸ¨5, by omegaâŸ©
-    have h6 : prop_lifetime_consistent.holds sys := h_all âŸ¨6, by omegaâŸ©
+    have h0 : prop_local_passive.holds sys := h_all ⟨0, by omega⟩
+    have h1 : prop_diverging_lifetime.holds sys := h_all ⟨1, by omega⟩
+    have h2 : prop_exact_3D.holds sys := h_all ⟨2, by omega⟩
+    have h3 : prop_scalable.holds sys := h_all ⟨3, by omega⟩
+    have h4 : prop_davies_or_glauber.holds sys := h_all ⟨4, by omega⟩
+    have h5 : prop_log_barrier.holds sys := h_all ⟨5, by omega⟩
+    have h6 : prop_lifetime_consistent.holds sys := h_all ⟨6, by omega⟩
     simp only [prop_local_passive, prop_diverging_lifetime, prop_exact_3D, prop_scalable,
       prop_davies_or_glauber, prop_log_barrier, prop_lifetime_consistent] at *
     exact (scqm_3D_impossibility_from_attack_A_qualitative sys h0 h2 h3 h4 h6 h5) h1
@@ -1778,9 +1778,9 @@ noncomputable def scqm_attackA_npartite : NPStruct QMSystem 7 := {
 def prop_attackA_regime : NPartiteProperty QMSystem where
   property_name := "P5_AttackVectorARegime"
   holds := fun sys =>
-    sys.dim = 3 âˆ§
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-    lifetime_class_consistent sys âˆ§
+    sys.dim = 3 ∧
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+    lifetime_class_consistent sys ∧
     has_log_barrier sys
 
 noncomputable def scqm_attackA_compact_npartite : NPStruct QMSystem 4 := {
@@ -1791,34 +1791,34 @@ noncomputable def scqm_attackA_compact_npartite : NPStruct QMSystem 4 := {
     else prop_attackA_regime
   impossibility := by
     intro sys h_all
-    have h0 : prop_local_passive.holds sys := h_all âŸ¨0, by omegaâŸ©
-    have h1 : prop_diverging_lifetime.holds sys := h_all âŸ¨1, by omegaâŸ©
-    have h2 : prop_scalable.holds sys := h_all âŸ¨2, by omegaâŸ©
-    have h3 : prop_attackA_regime.holds sys := h_all âŸ¨3, by omegaâŸ©
+    have h0 : prop_local_passive.holds sys := h_all ⟨0, by omega⟩
+    have h1 : prop_diverging_lifetime.holds sys := h_all ⟨1, by omega⟩
+    have h2 : prop_scalable.holds sys := h_all ⟨2, by omega⟩
+    have h3 : prop_attackA_regime.holds sys := h_all ⟨3, by omega⟩
     have h_passive : satisfies_local_passive sys := by
       simpa [prop_local_passive] using h0
     have h_diverging : satisfies_diverging_lifetime sys := by
       simpa [prop_diverging_lifetime] using h1
     have h_scalable : satisfies_scalable sys := by
       simpa [prop_scalable] using h2
-    have h_regime : sys.dim = 3 âˆ§
-        (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-        lifetime_class_consistent sys âˆ§
+    have h_regime : sys.dim = 3 ∧
+        (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+        lifetime_class_consistent sys ∧
         has_log_barrier sys := by
       simpa [prop_attackA_regime] using h3
-    rcases h_regime with âŸ¨h_3D, h_dyn, hcons, h_logâŸ©
+    rcases h_regime with ⟨h_3D, h_dyn, hcons, h_log⟩
     exact scqm_attackA_not_all_properties sys h_passive h_diverging h_3D h_scalable h_dyn hcons h_log
 }
 
 theorem scqm_attackA_compact_replaces_scqm_npartite_in_regime :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_diverging_lifetime sys â†’
-      satisfies_scalable sys â†’
-      sys.dim = 3 â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      has_log_barrier sys â†’
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_diverging_lifetime sys →
+      satisfies_scalable sys →
+      sys.dim = 3 →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      has_log_barrier sys →
       False := by
   intro sys h_passive h_diverging h_scalable h_3D h_dyn hcons h_log
   exact scqm_attackA_not_all_properties sys h_passive h_diverging h_3D h_scalable h_dyn hcons h_log
@@ -1826,20 +1826,20 @@ theorem scqm_attackA_compact_replaces_scqm_npartite_in_regime :
 def prop_attackA_haah_regime : NPartiteProperty QMSystem where
   property_name := "P5_HaahAttackVectorARegime"
   holds := fun sys =>
-    sys.dim = 3 âˆ§
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-    lifetime_class_consistent sys âˆ§
-    Â¬has_constant_barrier sys
+    sys.dim = 3 ∧
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+    lifetime_class_consistent sys ∧
+    ¬has_constant_barrier sys
 
 theorem attackA_regime_of_haah_attackA_regime :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      prop_attackA_haah_regime.holds sys â†’
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      prop_attackA_haah_regime.holds sys →
       prop_attackA_regime.holds sys := by
   intro sys h_passive h_scalable h_haah
-  rcases h_haah with âŸ¨h_3D, h_dyn, hcons, hnotconstâŸ©
-  refine âŸ¨h_3D, h_dyn, hcons, ?_âŸ©
+  rcases h_haah with ⟨h_3D, h_dyn, hcons, hnotconst⟩
+  refine ⟨h_3D, h_dyn, hcons, ?_⟩
   exact log_barrier_of_haah_regime sys h_3D h_passive h_scalable hnotconst
 
 noncomputable def scqm_attackA_haah_compact_npartite : NPStruct QMSystem 4 := {
@@ -1850,10 +1850,10 @@ noncomputable def scqm_attackA_haah_compact_npartite : NPStruct QMSystem 4 := {
     else prop_attackA_haah_regime
   impossibility := by
     intro sys h_all
-    have h0 : prop_local_passive.holds sys := h_all âŸ¨0, by omegaâŸ©
-    have h1 : prop_diverging_lifetime.holds sys := h_all âŸ¨1, by omegaâŸ©
-    have h2 : prop_scalable.holds sys := h_all âŸ¨2, by omegaâŸ©
-    have h3 : prop_attackA_haah_regime.holds sys := h_all âŸ¨3, by omegaâŸ©
+    have h0 : prop_local_passive.holds sys := h_all ⟨0, by omega⟩
+    have h1 : prop_diverging_lifetime.holds sys := h_all ⟨1, by omega⟩
+    have h2 : prop_scalable.holds sys := h_all ⟨2, by omega⟩
+    have h3 : prop_attackA_haah_regime.holds sys := h_all ⟨3, by omega⟩
     have h_passive : satisfies_local_passive sys := by
       simpa [prop_local_passive] using h0
     have h_diverging : satisfies_diverging_lifetime sys := by
@@ -1862,25 +1862,25 @@ noncomputable def scqm_attackA_haah_compact_npartite : NPStruct QMSystem 4 := {
       simpa [prop_scalable] using h2
     have h_regime : prop_attackA_regime.holds sys := by
       exact attackA_regime_of_haah_attackA_regime sys h_passive h_scalable h3
-    have h_attack : sys.dim = 3 âˆ§
-        (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-        lifetime_class_consistent sys âˆ§
+    have h_attack : sys.dim = 3 ∧
+        (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+        lifetime_class_consistent sys ∧
         has_log_barrier sys := by
       simpa [prop_attackA_regime] using h_regime
-    rcases h_attack with âŸ¨h_3D, h_dyn, hcons, h_logâŸ©
+    rcases h_attack with ⟨h_3D, h_dyn, hcons, h_log⟩
     exact scqm_attackA_compact_replaces_scqm_npartite_in_regime
       sys h_passive h_diverging h_scalable h_3D h_dyn hcons h_log
 }
 
 theorem scqm_attackA_haah_compact_replaces_scqm_npartite_in_regime :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_diverging_lifetime sys â†’
-      satisfies_scalable sys â†’
-      sys.dim = 3 â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      Â¬has_constant_barrier sys â†’
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_diverging_lifetime sys →
+      satisfies_scalable sys →
+      sys.dim = 3 →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      ¬has_constant_barrier sys →
       False := by
   intro sys h_passive h_diverging h_scalable h_3D h_dyn hcons hnotconst
   have h_log : has_log_barrier sys :=
@@ -1891,28 +1891,28 @@ theorem scqm_attackA_haah_compact_replaces_scqm_npartite_in_regime :
 def prop_attackA_sub3D_nontrivial_regime : NPartiteProperty QMSystem where
   property_name := "P5_Sub3DAttackVectorARegime"
   holds := fun sys =>
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-    lifetime_class_consistent sys âˆ§
-    Â¬has_constant_barrier sys âˆ§
-    sys.dim â‰  0 âˆ§
-    sys.dim â‰  1
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+    lifetime_class_consistent sys ∧
+    ¬has_constant_barrier sys ∧
+    sys.dim ≠ 0 ∧
+    sys.dim ≠ 1
 
 theorem attackA_regime_of_sub3D_nontrivial_attackA_regime :
-    âˆ€ sys : QMSystem,
-      satisfies_3D sys â†’
-      satisfies_local_passive sys â†’
-      satisfies_scalable sys â†’
-      prop_attackA_sub3D_nontrivial_regime.holds sys â†’
+    ∀ sys : QMSystem,
+      satisfies_3D sys →
+      satisfies_local_passive sys →
+      satisfies_scalable sys →
+      prop_attackA_sub3D_nontrivial_regime.holds sys →
       prop_attackA_regime.holds sys := by
   intro sys h_sub3D h_passive h_scalable h_subregime
-  rcases h_subregime with âŸ¨h_dyn, hcons, hnotconst, hne0, hne1âŸ©
+  rcases h_subregime with ⟨h_dyn, hcons, hnotconst, hne0, hne1⟩
   have h_3D : sys.dim = 3 :=
     exact_3D_of_satisfies_3D_nonconstant_nontrivial sys
       h_sub3D h_passive h_scalable hnotconst hne0 hne1
   have h_log : has_log_barrier sys :=
     has_log_barrier_of_satisfies_3D_nonconstant_nontrivial sys
       h_sub3D h_passive h_scalable hnotconst hne0 hne1
-  exact âŸ¨h_3D, h_dyn, hcons, h_logâŸ©
+  exact ⟨h_3D, h_dyn, hcons, h_log⟩
 
 noncomputable def scqm_attackA_sub3D_compact_npartite : NPStruct QMSystem 5 := {
   properties := fun i =>
@@ -1923,11 +1923,11 @@ noncomputable def scqm_attackA_sub3D_compact_npartite : NPStruct QMSystem 5 := {
     else prop_attackA_sub3D_nontrivial_regime
   impossibility := by
     intro sys h_all
-    have h0 : prop_local_passive.holds sys := h_all âŸ¨0, by omegaâŸ©
-    have h1 : prop_diverging_lifetime.holds sys := h_all âŸ¨1, by omegaâŸ©
-    have h2 : prop_3D.holds sys := h_all âŸ¨2, by omegaâŸ©
-    have h3 : prop_scalable.holds sys := h_all âŸ¨3, by omegaâŸ©
-    have h4 : prop_attackA_sub3D_nontrivial_regime.holds sys := h_all âŸ¨4, by omegaâŸ©
+    have h0 : prop_local_passive.holds sys := h_all ⟨0, by omega⟩
+    have h1 : prop_diverging_lifetime.holds sys := h_all ⟨1, by omega⟩
+    have h2 : prop_3D.holds sys := h_all ⟨2, by omega⟩
+    have h3 : prop_scalable.holds sys := h_all ⟨3, by omega⟩
+    have h4 : prop_attackA_sub3D_nontrivial_regime.holds sys := h_all ⟨4, by omega⟩
     have h_passive : satisfies_local_passive sys := by
       simpa [prop_local_passive] using h0
     have h_diverging : satisfies_diverging_lifetime sys := by
@@ -1938,165 +1938,165 @@ noncomputable def scqm_attackA_sub3D_compact_npartite : NPStruct QMSystem 5 := {
       simpa [prop_scalable] using h3
     have h_regime : prop_attackA_regime.holds sys := by
       exact attackA_regime_of_sub3D_nontrivial_attackA_regime sys h_sub3D h_passive h_scalable h4
-    have h_attack : sys.dim = 3 âˆ§
-        (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-        lifetime_class_consistent sys âˆ§
+    have h_attack : sys.dim = 3 ∧
+        (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+        lifetime_class_consistent sys ∧
         has_log_barrier sys := by
       simpa [prop_attackA_regime] using h_regime
-    rcases h_attack with âŸ¨h_3D, h_dyn, hcons, h_logâŸ©
+    rcases h_attack with ⟨h_3D, h_dyn, hcons, h_log⟩
     exact scqm_attackA_compact_replaces_scqm_npartite_in_regime
       sys h_passive h_diverging h_scalable h_3D h_dyn hcons h_log
 }
 
 theorem scqm_attackA_sub3D_compact_replaces_scqm_npartite_in_regime :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_diverging_lifetime sys â†’
-      satisfies_3D sys â†’
-      satisfies_scalable sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      Â¬has_constant_barrier sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_diverging_lifetime sys →
+      satisfies_3D sys →
+      satisfies_scalable sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      ¬has_constant_barrier sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
       False := by
   intro sys h_passive h_diverging h_sub3D h_scalable h_dyn hcons hnotconst hne0 hne1
   have h_regime : prop_attackA_regime.holds sys := by
     exact attackA_regime_of_sub3D_nontrivial_attackA_regime sys
-      h_sub3D h_passive h_scalable âŸ¨h_dyn, hcons, hnotconst, hne0, hne1âŸ©
-  have h_attack : sys.dim = 3 âˆ§
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-      lifetime_class_consistent sys âˆ§
+      h_sub3D h_passive h_scalable ⟨h_dyn, hcons, hnotconst, hne0, hne1⟩
+  have h_attack : sys.dim = 3 ∧
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+      lifetime_class_consistent sys ∧
       has_log_barrier sys := by
     simpa [prop_attackA_regime] using h_regime
-  rcases h_attack with âŸ¨h_3D, h_dyn', hcons', h_logâŸ©
+  rcases h_attack with ⟨h_3D, h_dyn', hcons', h_log⟩
   exact scqm_attackA_compact_replaces_scqm_npartite_in_regime
     sys h_passive h_diverging h_scalable h_3D h_dyn' hcons' h_log
 
-def prop_superpolynomial_upto_beta (Î²max : â„) : NPartiteProperty QMSystem where
+def prop_superpolynomial_upto_beta (βmax : ℝ) : NPartiteProperty QMSystem where
   property_name := "P_HighTempSuperpolynomialWindow"
-  holds := fun sys => superpolynomial_lifetime_upto_beta sys Î²max
+  holds := fun sys => superpolynomial_lifetime_upto_beta sys βmax
 
-def prop_torus_explicit_threshold_regime (Î²max : â„) : NPartiteProperty QMSystem where
+def prop_torus_explicit_threshold_regime (βmax : ℝ) : NPartiteProperty QMSystem where
   property_name := "P_TorusExplicitThresholdRegime"
   holds := fun sys =>
-    free_energy_consistent sys âˆ§
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-    âˆƒ CE : â„, CE > 0 âˆ§
-      Î²max â‰¤ 1 / (CE / 3 + 1) âˆ§
-      (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) âˆ§
-      âˆƒ F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L,
-        âˆ€ L : â„•, L > 1 â†’
-          sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)
+    free_energy_consistent sys ∧
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+    ∃ CE : ℝ, CE > 0 ∧
+      βmax ≤ 1 / (CE / 3 + 1) ∧
+      (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) ∧
+      ∃ F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L,
+        ∀ L : ℕ, L > 1 →
+          sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)
 
-noncomputable def high_temp_torus_window_npartite (Î²max : â„) : NPStruct QMSystem 2 := {
+noncomputable def high_temp_torus_window_npartite (βmax : ℝ) : NPStruct QMSystem 2 := {
   properties := fun i =>
-    if i.val = 0 then prop_superpolynomial_upto_beta Î²max
-    else prop_torus_explicit_threshold_regime Î²max
+    if i.val = 0 then prop_superpolynomial_upto_beta βmax
+    else prop_torus_explicit_threshold_regime βmax
   impossibility := by
     intro sys h_all
-    have h0 : prop_superpolynomial_upto_beta Î²max |>.holds sys := h_all âŸ¨0, by omegaâŸ©
-    have h1 : prop_torus_explicit_threshold_regime Î²max |>.holds sys := h_all âŸ¨1, by omegaâŸ©
+    have h0 : prop_superpolynomial_upto_beta βmax |>.holds sys := h_all ⟨0, by omega⟩
+    have h1 : prop_torus_explicit_threshold_regime βmax |>.holds sys := h_all ⟨1, by omega⟩
     simp only [prop_superpolynomial_upto_beta, prop_torus_explicit_threshold_regime] at *
-    rcases h1 with âŸ¨hfree, h_dyn, CE, hCE, hÎ²max, hEbound, F, hpathsâŸ©
-    have hÎ²max_pos : 0 < Î²max := superpolynomial_lifetime_upto_beta_pos sys h0
+    rcases h1 with ⟨hfree, h_dyn, CE, hCE, hβmax, hEbound, F, hpaths⟩
+    have hβmax_pos : 0 < βmax := superpolynomial_lifetime_upto_beta_pos sys h0
     exact (smaller_beta_window_not_superpolynomial_of_torus_explicit_threshold sys F CE
-      hfree h_dyn hCE hEbound hpaths Î²max hÎ²max_pos hÎ²max) h0
+      hfree h_dyn hCE hEbound hpaths βmax hβmax_pos hβmax) h0
 }
 
 theorem high_temp_torus_window_replaces_superpolynomial_in_regime :
-    âˆ€ (Î²max : â„) (sys : QMSystem),
-      superpolynomial_lifetime_upto_beta sys Î²max â†’
-      free_energy_consistent sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      (âˆƒ CE : â„, CE > 0 âˆ§
-        Î²max â‰¤ 1 / (CE / 3 + 1) âˆ§
-        (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) âˆ§
-        âˆƒ F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L,
-          âˆ€ L : â„•, L > 1 â†’
-            sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
+    ∀ (βmax : ℝ) (sys : QMSystem),
+      superpolynomial_lifetime_upto_beta sys βmax →
+      free_energy_consistent sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      (∃ CE : ℝ, CE > 0 ∧
+        βmax ≤ 1 / (CE / 3 + 1) ∧
+        (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) ∧
+        ∃ F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L,
+          ∀ L : ℕ, L > 1 →
+            sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
       False := by
-  intro Î²max sys hsuper hfree h_dyn hregime
-  rcases hregime with âŸ¨CE, hCE, hÎ²max, hEbound, F, hpathsâŸ©
-  have hÎ²max_pos : 0 < Î²max := superpolynomial_lifetime_upto_beta_pos sys hsuper
+  intro βmax sys hsuper hfree h_dyn hregime
+  rcases hregime with ⟨CE, hCE, hβmax, hEbound, F, hpaths⟩
+  have hβmax_pos : 0 < βmax := superpolynomial_lifetime_upto_beta_pos sys hsuper
   exact (smaller_beta_window_not_superpolynomial_of_torus_explicit_threshold sys F CE
-    hfree h_dyn hCE hEbound hpaths Î²max hÎ²max_pos hÎ²max) hsuper
+    hfree h_dyn hCE hEbound hpaths βmax hβmax_pos hβmax) hsuper
 
-def prop_open_explicit_threshold_regime (Î²max : â„) : NPartiteProperty QMSystem where
+def prop_open_explicit_threshold_regime (βmax : ℝ) : NPartiteProperty QMSystem where
   property_name := "P_OpenExplicitThresholdRegime"
   holds := fun sys =>
-    free_energy_consistent sys âˆ§
-    (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) âˆ§
-    âˆƒ CE Î± : â„, CE > 0 âˆ§ Î± > 0 âˆ§
-      Î²max â‰¤ 1 / (CE / (3 * Î±) + 1) âˆ§
-      (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) âˆ§
-      âˆƒ r : â„• â†’ â„•,
-        âˆƒ F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L),
-          (âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) âˆ§
-          (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) âˆ§
-          (âˆ€ L : â„•, L > 1 â†’
-            sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L)))
+    free_energy_consistent sys ∧
+    (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) ∧
+    ∃ CE α : ℝ, CE > 0 ∧ α > 0 ∧
+      βmax ≤ 1 / (CE / (3 * α) + 1) ∧
+      (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) ∧
+      ∃ r : ℕ → ℕ,
+        ∃ F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L),
+          (∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) ∧
+          (∀ L : ℕ, L > 1 → L > 2 * r L) ∧
+          (∀ L : ℕ, L > 1 →
+            sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L)))
 
-noncomputable def high_temp_open_window_npartite (Î²max : â„) : NPStruct QMSystem 2 := {
+noncomputable def high_temp_open_window_npartite (βmax : ℝ) : NPStruct QMSystem 2 := {
   properties := fun i =>
-    if i.val = 0 then prop_superpolynomial_upto_beta Î²max
-    else prop_open_explicit_threshold_regime Î²max
+    if i.val = 0 then prop_superpolynomial_upto_beta βmax
+    else prop_open_explicit_threshold_regime βmax
   impossibility := by
     intro sys h_all
-    have h0 : prop_superpolynomial_upto_beta Î²max |>.holds sys := h_all âŸ¨0, by omegaâŸ©
-    have h1 : prop_open_explicit_threshold_regime Î²max |>.holds sys := h_all âŸ¨1, by omegaâŸ©
+    have h0 : prop_superpolynomial_upto_beta βmax |>.holds sys := h_all ⟨0, by omega⟩
+    have h1 : prop_open_explicit_threshold_regime βmax |>.holds sys := h_all ⟨1, by omega⟩
     simp only [prop_superpolynomial_upto_beta, prop_open_explicit_threshold_regime] at *
-    rcases h1 with âŸ¨hfree, h_dyn, CE, Î±, hCE, hÎ±, hÎ²max, hEbound, r, F, hgrowth, hgap, hpathsâŸ©
-    have hÎ²max_pos : 0 < Î²max := superpolynomial_lifetime_upto_beta_pos sys h0
-    exact (smaller_beta_window_not_superpolynomial_of_open_explicit_threshold sys r F CE Î±
-      hfree h_dyn hCE hEbound hÎ± hgrowth hgap hpaths Î²max hÎ²max_pos hÎ²max) h0
+    rcases h1 with ⟨hfree, h_dyn, CE, α, hCE, hα, hβmax, hEbound, r, F, hgrowth, hgap, hpaths⟩
+    have hβmax_pos : 0 < βmax := superpolynomial_lifetime_upto_beta_pos sys h0
+    exact (smaller_beta_window_not_superpolynomial_of_open_explicit_threshold sys r F CE α
+      hfree h_dyn hCE hEbound hα hgrowth hgap hpaths βmax hβmax_pos hβmax) h0
 }
 
 theorem high_temp_open_window_replaces_superpolynomial_in_regime :
-    âˆ€ (Î²max : â„) (sys : QMSystem),
-      superpolynomial_lifetime_upto_beta sys Î²max â†’
-      free_energy_consistent sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      (âˆƒ CE Î± : â„, CE > 0 âˆ§ Î± > 0 âˆ§
-        Î²max â‰¤ 1 / (CE / (3 * Î±) + 1) âˆ§
-        (âˆ€ L : â„•, L > 1 â†’ sys.energyBarrier L â‰¤ CE * Real.log L) âˆ§
-        âˆƒ r : â„• â†’ â„•,
-          âˆƒ F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L),
-            (âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±) âˆ§
-            (âˆ€ L : â„•, L > 1 â†’ L > 2 * r L) âˆ§
-            (âˆ€ L : â„•, L > 1 â†’
-              sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L)))) â†’
+    ∀ (βmax : ℝ) (sys : QMSystem),
+      superpolynomial_lifetime_upto_beta sys βmax →
+      free_energy_consistent sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      (∃ CE α : ℝ, CE > 0 ∧ α > 0 ∧
+        βmax ≤ 1 / (CE / (3 * α) + 1) ∧
+        (∀ L : ℕ, L > 1 → sys.energyBarrier L ≤ CE * Real.log L) ∧
+        ∃ r : ℕ → ℕ,
+          ∃ F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L),
+            (∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α) ∧
+            (∀ L : ℕ, L > 1 → L > 2 * r L) ∧
+            (∀ L : ℕ, L > 1 →
+              sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L)))) →
       False := by
-  intro Î²max sys hsuper hfree h_dyn hregime
-  rcases hregime with âŸ¨CE, Î±, hCE, hÎ±, hÎ²max, hEbound, r, F, hgrowth, hgap, hpathsâŸ©
-  have hÎ²max_pos : 0 < Î²max := superpolynomial_lifetime_upto_beta_pos sys hsuper
-  exact (smaller_beta_window_not_superpolynomial_of_open_explicit_threshold sys r F CE Î±
-    hfree h_dyn hCE hEbound hÎ± hgrowth hgap hpaths Î²max hÎ²max_pos hÎ²max) hsuper
+  intro βmax sys hsuper hfree h_dyn hregime
+  rcases hregime with ⟨CE, α, hCE, hα, hβmax, hEbound, r, F, hgrowth, hgap, hpaths⟩
+  have hβmax_pos : 0 < βmax := superpolynomial_lifetime_upto_beta_pos sys hsuper
+  exact (smaller_beta_window_not_superpolynomial_of_open_explicit_threshold sys r F CE α
+    hfree h_dyn hCE hEbound hα hgrowth hgap hpaths βmax hβmax_pos hβmax) hsuper
 
 noncomputable def scqm_best_current_npartite : NPStruct QMSystem 5 :=
   scqm_attackA_sub3D_compact_npartite
 
 theorem scqm_best_current_replaces_scqm_npartite_in_regime :
-    âˆ€ sys : QMSystem,
-      satisfies_local_passive sys â†’
-      satisfies_diverging_lifetime sys â†’
-      satisfies_3D sys â†’
-      satisfies_scalable sys â†’
-      (sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber) â†’
-      lifetime_class_consistent sys â†’
-      Â¬has_constant_barrier sys â†’
-      sys.dim â‰  0 â†’
-      sys.dim â‰  1 â†’
+    ∀ sys : QMSystem,
+      satisfies_local_passive sys →
+      satisfies_diverging_lifetime sys →
+      satisfies_3D sys →
+      satisfies_scalable sys →
+      (sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber) →
+      lifetime_class_consistent sys →
+      ¬has_constant_barrier sys →
+      sys.dim ≠ 0 →
+      sys.dim ≠ 1 →
       False := by
   intro sys h_passive h_diverging h_sub3D h_scalable h_dyn hcons hnotconst hne0 hne1
   exact scqm_attackA_sub3D_compact_replaces_scqm_npartite_in_regime
     sys h_passive h_diverging h_sub3D h_scalable h_dyn hcons hnotconst hne0 hne1
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 11: EXAMPLE SYSTEMS (ACHIEVABLE TRIPLES)
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
-/-- 4D Toric Code: P1 âœ“, P2 âœ“, P4 âœ“, P3 âœ— (dim = 4) -/
+/-- 4D Toric Code: P1 ✓, P2 ✓, P4 ✓, P3 ✗ (dim = 4) -/
 noncomputable def toric_4D : QMSystem := {
   name := "4D_Toric_Code"
   dim := 4
@@ -2106,13 +2106,13 @@ noncomputable def toric_4D : QMSystem := {
   energyBarrier := fun L => L
   pathEntropy := fun L => Real.log L
   freeEnergyBarrier := fun L T => L - T * Real.log L
-  memoryTime := fun L Î² => Real.exp (Î² * L)
+  memoryTime := fun L β => Real.exp (β * L)
   logicalQubits := fun _ => 2
   barrierClass := BarrierGrowth.linear
   lifetimeClass := LifetimeGrowth.exponential
 }
 
-/-- Haah's Cubic Code: P1 âœ“, P3 âœ“, P4 âœ“, P2 âœ— (only log barrier) -/
+/-- Haah's Cubic Code: P1 ✓, P3 ✓, P4 ✓, P2 ✗ (only log barrier) -/
 noncomputable def haah_cubic : QMSystem := {
   name := "Haah_Cubic_Code"
   dim := 3
@@ -2128,7 +2128,7 @@ noncomputable def haah_cubic : QMSystem := {
   lifetimeClass := LifetimeGrowth.polynomial
 }
 
-/-- Surface Code + Active EC: P2 âœ“, P3 âœ“, P4 âœ“, P1 âœ— (not passive) -/
+/-- Surface Code + Active EC: P2 ✓, P3 ✓, P4 ✓, P1 ✗ (not passive) -/
 noncomputable def surface_active : QMSystem := {
   name := "Surface_Code_Active"
   dim := 3
@@ -2138,13 +2138,13 @@ noncomputable def surface_active : QMSystem := {
   energyBarrier := fun L => L
   pathEntropy := fun _ => 0
   freeEnergyBarrier := fun L _ => L
-  memoryTime := fun L Î² => Real.exp (Î² * L)
+  memoryTime := fun L β => Real.exp (β * L)
   logicalQubits := fun L => L * L
   barrierClass := BarrierGrowth.linear
   lifetimeClass := LifetimeGrowth.exponential
 }
 
-/-- 2D Toric at T=0: P1 âœ“, P3 âœ“, P4 âœ“, P2 âœ— (constant barrier) -/
+/-- 2D Toric at T=0: P1 ✓, P3 ✓, P4 ✓, P2 ✗ (constant barrier) -/
 noncomputable def toric_2D : QMSystem := {
   name := "2D_Toric_Code"
   dim := 2
@@ -2160,28 +2160,28 @@ noncomputable def toric_2D : QMSystem := {
   lifetimeClass := LifetimeGrowth.bounded
 }
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 12: VALIDATION THEOREMS
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 theorem toric_4D_achieves_triple :
-    satisfies_local_passive toric_4D âˆ§
-    satisfies_diverging_lifetime toric_4D âˆ§
-    satisfies_scalable toric_4D âˆ§
-    Â¬satisfies_3D toric_4D := by
+    satisfies_local_passive toric_4D ∧
+    satisfies_diverging_lifetime toric_4D ∧
+    satisfies_scalable toric_4D ∧
+    ¬satisfies_3D toric_4D := by
   simp only [satisfies_local_passive, satisfies_diverging_lifetime, 
              satisfies_scalable, satisfies_3D, toric_4D]
-  refine âŸ¨?_, ?_, ?_, ?_âŸ©
-  Â· decide
-  Â· left; decide
-  Â· intro L _; omega
-  Â· omega
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · left; decide
+  · intro L _; omega
+  · omega
 
 theorem haah_achieves_triple :
-    satisfies_local_passive haah_cubic âˆ§
-    satisfies_3D haah_cubic âˆ§
-    satisfies_scalable haah_cubic âˆ§
-    Â¬satisfies_diverging_lifetime haah_cubic := by
+    satisfies_local_passive haah_cubic ∧
+    satisfies_3D haah_cubic ∧
+    satisfies_scalable haah_cubic ∧
+    ¬satisfies_diverging_lifetime haah_cubic := by
   simp only [satisfies_local_passive, satisfies_diverging_lifetime,
              satisfies_scalable, satisfies_3D, haah_cubic]
   constructor; decide
@@ -2190,85 +2190,85 @@ theorem haah_achieves_triple :
   decide
 
 theorem surface_achieves_triple :
-    Â¬satisfies_local_passive surface_active âˆ§
-    satisfies_diverging_lifetime surface_active âˆ§
-    satisfies_3D surface_active âˆ§
+    ¬satisfies_local_passive surface_active ∧
+    satisfies_diverging_lifetime surface_active ∧
+    satisfies_3D surface_active ∧
     satisfies_scalable surface_active := by
   simp only [satisfies_local_passive, satisfies_diverging_lifetime,
              satisfies_scalable, satisfies_3D, surface_active]
-  refine âŸ¨?_, ?_, ?_, ?_âŸ©
-  Â· decide
-  Â· left; decide
-  Â· omega
-  Â· intro L hL; exact Nat.mul_pos (by omega) (by omega)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · left; decide
+  · omega
+  · intro L hL; exact Nat.mul_pos (by omega) (by omega)
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 13: LAYER CODE ENTROPY BOUND (Proposition 10.1)
     
-    Layer codes have linear energy barrier Î˜(L) but fail to self-correct
-    because anyon mobility creates Î˜(L log L) path entropy, collapsing
+    Layer codes have linear energy barrier Θ(L) but fail to self-correct
+    because anyon mobility creates Θ(L log L) path entropy, collapsing
     the free-energy barrier.
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- A layer code system: glued surface code patches along a tree -/
 structure LayerCodeParams where
-  patchCount : â„• â†’ â„•        -- V(L) = Î˜(L) tree vertices
-  patchSize : â„• â†’ â„•         -- Each patch is patchSize(L) Ã— patchSize(L)
-  energyPerVertex : â„       -- O(1) energy cost per active vertex
+  patchCount : ℕ → ℕ        -- V(L) = Θ(L) tree vertices
+  patchSize : ℕ → ℕ         -- Each patch is patchSize(L) × patchSize(L)
+  energyPerVertex : ℝ       -- O(1) energy cost per active vertex
 
 /-- Layer code energy barrier: linear in L (one anyon per tree vertex) -/
-def layerEnergyBarrier (p : LayerCodeParams) (L : â„•) : â„ :=
-  p.energyPerVertex * (p.patchCount L : â„)
+def layerEnergyBarrier (p : LayerCodeParams) (L : ℕ) : ℝ :=
+  p.energyPerVertex * (p.patchCount L : ℝ)
 
-/-- Layer code path entropy: each anyon has patchSizeÂ² positional freedom -/
-noncomputable def layerPathEntropy (p : LayerCodeParams) (L : â„•) : â„ :=
-  (p.patchCount L : â„) * Real.log ((p.patchSize L : â„) ^ 2)
+/-- Layer code path entropy: each anyon has patchSize² positional freedom -/
+noncomputable def layerPathEntropy (p : LayerCodeParams) (L : ℕ) : ℝ :=
+  (p.patchCount L : ℝ) * Real.log ((p.patchSize L : ℝ) ^ 2)
 
 /-- PROPOSITION (Layer Code Free-Energy Collapse):
-    For layer codes with V(L) = câ‚L tree vertices, each patch of size câ‚‚L,
-    Î”F(L,T) = câ‚L Â· eâ‚€ - T Â· câ‚L Â· 2 log(câ‚‚L) â†’ -âˆž for any fixed T > 0.
+    For layer codes with V(L) = c₁L tree vertices, each patch of size c₂L,
+    ΔF(L,T) = c₁L · e₀ - T · c₁L · 2 log(c₂L) → -∞ for any fixed T > 0.
     
-    The entropy Î˜(L log L) overwhelms the energy Î˜(L) by a log factor. -/
+    The entropy Θ(L log L) overwhelms the energy Θ(L) by a log factor. -/
 theorem layer_code_free_energy_collapse
-    (câ‚ câ‚‚ eâ‚€ : â„) (hcâ‚ : câ‚ > 0) (hcâ‚‚ : câ‚‚ > 1) (_heâ‚€ : eâ‚€ > 0) :
-    âˆ€ T : â„, T > 0 â†’
-      âˆ€ C : â„, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’
-        câ‚ * L * eâ‚€ - T * (câ‚ * L * (2 * Real.log (câ‚‚ * L))) < C := by
+    (c₁ c₂ e₀ : ℝ) (hc₁ : c₁ > 0) (hc₂ : c₂ > 1) (_he₀ : e₀ > 0) :
+    ∀ T : ℝ, T > 0 →
+      ∀ C : ℝ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ →
+        c₁ * L * e₀ - T * (c₁ * L * (2 * Real.log (c₂ * L))) < C := by
   intro T hT C
-  have hcâ‚‚pos : (0 : â„) < câ‚‚ := by linarith
-  have h2T_pos : (0 : â„) < 2 * T := by linarith
-  have hlog : Filter.Tendsto (fun n : â„• => Real.log (câ‚‚ * (n : â„)))
+  have hc₂pos : (0 : ℝ) < c₂ := by linarith
+  have h2T_pos : (0 : ℝ) < 2 * T := by linarith
+  have hlog : Filter.Tendsto (fun n : ℕ => Real.log (c₂ * (n : ℝ)))
       Filter.atTop Filter.atTop :=
     Real.tendsto_log_atTop.comp
-      ((Filter.tendsto_const_mul_atTop_of_pos hcâ‚‚pos).mpr tendsto_natCast_atTop_atTop)
-  obtain âŸ¨Nâ‚, hNâ‚âŸ© := (Filter.tendsto_atTop.mp hlog
-    ((eâ‚€ + 1) / (2 * T))).exists_forall_of_atTop
-  obtain âŸ¨Nâ‚‚, hNâ‚‚âŸ© := exists_nat_gt (max 1 (-C / câ‚))
-  refine âŸ¨max Nâ‚ Nâ‚‚, fun L hL => ?_âŸ©
-  have hLNâ‚ : Nâ‚ â‰¤ L := by omega
-  have hLNâ‚‚ : L > Nâ‚‚ := by omega
-  have hLpos : (0 : â„) < (L : â„) := Nat.cast_pos.mpr (by omega)
-  have hcLpos : (0 : â„) < câ‚ * (L : â„) := mul_pos hcâ‚ hLpos
-  have hlog_bound : (eâ‚€ + 1) / (2 * T) â‰¤ Real.log (câ‚‚ * (L : â„)) := hNâ‚ L hLNâ‚
-  have h2Tlog : eâ‚€ + 1 â‰¤ 2 * T * Real.log (câ‚‚ * (L : â„)) := by
-    have := (div_le_iffâ‚€ h2T_pos).mp hlog_bound
-    linarith [mul_comm (Real.log (câ‚‚ * (L : â„))) (2 * T)]
-  have hLbig : (L : â„) > -C / câ‚ := by
-    have h1 : (Nâ‚‚ : â„) < (L : â„) := by exact_mod_cast hLNâ‚‚
-    have h2 : max 1 (-C / câ‚) < (Nâ‚‚ : â„) := by exact_mod_cast hNâ‚‚
-    linarith [le_max_right (1 : â„) (-C / câ‚)]
-  have hcL_bound : -(câ‚ * (L : â„)) < C := by
-    have h := mul_lt_mul_of_pos_left hLbig hcâ‚
-    rw [mul_div_cancelâ‚€ (-C) (ne_of_gt hcâ‚)] at h
+      ((Filter.tendsto_const_mul_atTop_of_pos hc₂pos).mpr tendsto_natCast_atTop_atTop)
+  obtain ⟨N₁, hN₁⟩ := (Filter.tendsto_atTop.mp hlog
+    ((e₀ + 1) / (2 * T))).exists_forall_of_atTop
+  obtain ⟨N₂, hN₂⟩ := exists_nat_gt (max 1 (-C / c₁))
+  refine ⟨max N₁ N₂, fun L hL => ?_⟩
+  have hLN₁ : N₁ ≤ L := by omega
+  have hLN₂ : L > N₂ := by omega
+  have hLpos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hcLpos : (0 : ℝ) < c₁ * (L : ℝ) := mul_pos hc₁ hLpos
+  have hlog_bound : (e₀ + 1) / (2 * T) ≤ Real.log (c₂ * (L : ℝ)) := hN₁ L hLN₁
+  have h2Tlog : e₀ + 1 ≤ 2 * T * Real.log (c₂ * (L : ℝ)) := by
+    have := (div_le_iff₀ h2T_pos).mp hlog_bound
+    linarith [mul_comm (Real.log (c₂ * (L : ℝ))) (2 * T)]
+  have hLbig : (L : ℝ) > -C / c₁ := by
+    have h1 : (N₂ : ℝ) < (L : ℝ) := by exact_mod_cast hLN₂
+    have h2 : max 1 (-C / c₁) < (N₂ : ℝ) := by exact_mod_cast hN₂
+    linarith [le_max_right (1 : ℝ) (-C / c₁)]
+  have hcL_bound : -(c₁ * (L : ℝ)) < C := by
+    have h := mul_lt_mul_of_pos_left hLbig hc₁
+    rw [mul_div_cancel₀ (-C) (ne_of_gt hc₁)] at h
     linarith
-  have hrw : câ‚ * (L : â„) * eâ‚€ - T * (câ‚ * (L : â„) * (2 * Real.log (câ‚‚ * (L : â„))))
-    = câ‚ * (L : â„) * (eâ‚€ - 2 * T * Real.log (câ‚‚ * (L : â„))) := by ring
+  have hrw : c₁ * (L : ℝ) * e₀ - T * (c₁ * (L : ℝ) * (2 * Real.log (c₂ * (L : ℝ))))
+    = c₁ * (L : ℝ) * (e₀ - 2 * T * Real.log (c₂ * (L : ℝ))) := by ring
   rw [hrw]
-  have hcoeff : eâ‚€ - 2 * T * Real.log (câ‚‚ * (L : â„)) â‰¤ -1 := by linarith
-  calc câ‚ * (L : â„) * (eâ‚€ - 2 * T * Real.log (câ‚‚ * (L : â„)))
-      â‰¤ câ‚ * (L : â„) * (-1) :=
+  have hcoeff : e₀ - 2 * T * Real.log (c₂ * (L : ℝ)) ≤ -1 := by linarith
+  calc c₁ * (L : ℝ) * (e₀ - 2 * T * Real.log (c₂ * (L : ℝ)))
+      ≤ c₁ * (L : ℝ) * (-1) :=
         mul_le_mul_of_nonneg_left hcoeff (le_of_lt hcLpos)
-    _ = -(câ‚ * (L : â„)) := by ring
+    _ = -(c₁ * (L : ℝ)) := by ring
     _ < C := hcL_bound
 
 /-- Layer code as QMSystem: demonstrates Case A classification -/
@@ -2278,10 +2278,10 @@ noncomputable def layer_code_system : QMSystem := {
   localityBound := 4
   isPassive := true
   dynamics := ThermalDynamics.davies
-  energyBarrier := fun L => L                  -- Î˜(L) barrier
-  pathEntropy := fun L => L * Real.log L       -- Î˜(L log L) entropy
+  energyBarrier := fun L => L                  -- Θ(L) barrier
+  pathEntropy := fun L => L * Real.log L       -- Θ(L log L) entropy
   freeEnergyBarrier := fun L T => L - T * (L * Real.log L)
-  memoryTime := fun _ Î² => Real.exp Î²          -- e^{O(Î²)}, L-independent!
+  memoryTime := fun _ β => Real.exp β          -- e^{O(β)}, L-independent!
   logicalQubits := fun L => L
   barrierClass := BarrierGrowth.linear
   lifetimeClass := LifetimeGrowth.bounded      -- NOT diverging despite linear barrier
@@ -2289,36 +2289,36 @@ noncomputable def layer_code_system : QMSystem := {
 
 /-- Layer codes satisfy P1, P3, P4 but NOT P2 -/
 theorem layer_code_not_self_correcting :
-    satisfies_local_passive layer_code_system âˆ§
-    satisfies_3D layer_code_system âˆ§
-    satisfies_scalable layer_code_system âˆ§
-    Â¬satisfies_diverging_lifetime layer_code_system := by
+    satisfies_local_passive layer_code_system ∧
+    satisfies_3D layer_code_system ∧
+    satisfies_scalable layer_code_system ∧
+    ¬satisfies_diverging_lifetime layer_code_system := by
   simp only [satisfies_local_passive, satisfies_diverging_lifetime,
              satisfies_scalable, satisfies_3D, layer_code_system]
-  refine âŸ¨?_, ?_, ?_, ?_âŸ©
-  Â· decide
-  Â· omega
-  Â· intro L _; omega
-  Â· decide
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · decide
+  · omega
+  · intro L _; omega
+  · decide
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 14: FRACTAL SELF-CORRECTION CRITERION (Proposition 11.2)
     
     On fractal geometries of Hausdorff dimension d_H < 3/2,
     polynomial energy barriers beat logarithmic placement entropy.
     Self-correction is possible IF the isoperimetric inequality holds.
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- Fractal geometry parameters -/
 structure FractalParams where
-  hausdorffDim : â„           -- d_H = 1 + Îµ for SierpiÅ„ski carpet
-  epsilon : â„                -- Îµ > 0, controls dimension
+  hausdorffDim : ℝ           -- d_H = 1 + ε for Sierpiński carpet
+  epsilon : ℝ                -- ε > 0, controls dimension
   h_dim : hausdorffDim = 1 + epsilon
   h_eps_pos : epsilon > 0
-  h_embed : 2 * hausdorffDim < 3  -- Embeddable in â„Â³
+  h_embed : 2 * hausdorffDim < 3  -- Embeddable in ℝ³
 
 /-- Fractal placement entropy: N(L) ~ (L/r)^{2d_H} -/
-noncomputable def fractalPlacementEntropy (fp : FractalParams) (L r : â„) : â„ :=
+noncomputable def fractalPlacementEntropy (fp : FractalParams) (L r : ℝ) : ℝ :=
   2 * fp.hausdorffDim * (Real.log L - Real.log r)
 
 theorem FractalParams.hausdorffDim_pos (fp : FractalParams) : 0 < fp.hausdorffDim := by
@@ -2326,92 +2326,92 @@ theorem FractalParams.hausdorffDim_pos (fp : FractalParams) : 0 < fp.hausdorffDi
   linarith [fp.h_eps_pos]
 
 /-- PROPOSITION (Fractal Self-Correction Criterion):
-    If Î”E(L) = Î˜(L^Î³) with Î³ > 0, then Î”F â†’ +âˆž since L^Î³ â‰« log L.
+    If ΔE(L) = Θ(L^γ) with γ > 0, then ΔF → +∞ since L^γ ≫ log L.
     This is the ONLY surviving regime for 3D SCQM. -/
 theorem fractal_free_energy_diverges
-    (Î³ : â„) (hÎ³ : Î³ > 0) (d_H : â„) (hd : d_H > 0) :
-    âˆ€ T : â„, T > 0 â†’
-      âˆ€ C : â„, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’
-        (L : â„) ^ Î³ - T * (2 * d_H * Real.log L) > C := by
+    (γ : ℝ) (hγ : γ > 0) (d_H : ℝ) (hd : d_H > 0) :
+    ∀ T : ℝ, T > 0 →
+      ∀ C : ℝ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ →
+        (L : ℝ) ^ γ - T * (2 * d_H * Real.log L) > C := by
   intro T hT C
-  have hlo := isLittleO_log_rpow_atTop hÎ³
+  have hlo := isLittleO_log_rpow_atTop hγ
   set K := T * (2 * d_H) with hK_def
   have hK_pos : 0 < K := by positivity
-  have heps : (0 : â„) < 1 / (2 * K + 2) := by positivity
-  have hrpow : Filter.Tendsto (fun n : â„• => (n : â„) ^ Î³) Filter.atTop Filter.atTop :=
-    (tendsto_rpow_atTop hÎ³).comp tendsto_natCast_atTop_atTop
-  obtain âŸ¨Nâ‚, hNâ‚âŸ© := (Filter.tendsto_atTop.mp hrpow (2 * C + 2)).exists_forall_of_atTop
-  have hev_nat : âˆ€á¶  n : â„• in Filter.atTop,
-      â€–Real.log (n : â„)â€– â‰¤ 1 / (2 * K + 2) * â€–(n : â„) ^ Î³â€– :=
+  have heps : (0 : ℝ) < 1 / (2 * K + 2) := by positivity
+  have hrpow : Filter.Tendsto (fun n : ℕ => (n : ℝ) ^ γ) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop hγ).comp tendsto_natCast_atTop_atTop
+  obtain ⟨N₁, hN₁⟩ := (Filter.tendsto_atTop.mp hrpow (2 * C + 2)).exists_forall_of_atTop
+  have hev_nat : ∀ᶠ n : ℕ in Filter.atTop,
+      ‖Real.log (n : ℝ)‖ ≤ 1 / (2 * K + 2) * ‖(n : ℝ) ^ γ‖ :=
     tendsto_natCast_atTop_atTop.eventually (hlo.def heps)
-  obtain âŸ¨Nâ‚‚, hNâ‚‚âŸ© := hev_nat.exists_forall_of_atTop
-  refine âŸ¨max (max Nâ‚ Nâ‚‚) 1, fun L hL => ?_âŸ©
-  have hLNâ‚ : Nâ‚ â‰¤ L := by omega
-  have hLNâ‚‚ : Nâ‚‚ â‰¤ L := by omega
+  obtain ⟨N₂, hN₂⟩ := hev_nat.exists_forall_of_atTop
+  refine ⟨max (max N₁ N₂) 1, fun L hL => ?_⟩
+  have hLN₁ : N₁ ≤ L := by omega
+  have hLN₂ : N₂ ≤ L := by omega
   have hL1 : 1 < L := by omega
-  have hLpos : (0 : â„) < (L : â„) := Nat.cast_pos.mpr (by omega)
-  have hrpow_bound : 2 * C + 2 â‰¤ (L : â„) ^ Î³ := hNâ‚ L hLNâ‚
-  have hlo_bound := hNâ‚‚ L hLNâ‚‚
-  have hL_real_ge1 : (1 : â„) â‰¤ (L : â„) :=
+  have hLpos : (0 : ℝ) < (L : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hrpow_bound : 2 * C + 2 ≤ (L : ℝ) ^ γ := hN₁ L hLN₁
+  have hlo_bound := hN₂ L hLN₂
+  have hL_real_ge1 : (1 : ℝ) ≤ (L : ℝ) :=
     by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (by omega))
-  have hlog_nonneg : 0 â‰¤ Real.log (L : â„) := Real.log_nonneg hL_real_ge1
-  have hrpow_pos : 0 < (L : â„) ^ Î³ := Real.rpow_pos_of_pos hLpos Î³
+  have hlog_nonneg : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg hL_real_ge1
+  have hrpow_pos : 0 < (L : ℝ) ^ γ := Real.rpow_pos_of_pos hLpos γ
   rw [Real.norm_of_nonneg hlog_nonneg,
       Real.norm_of_nonneg (le_of_lt hrpow_pos)] at hlo_bound
-  have hK_log : K * Real.log (L : â„) â‰¤ K * (1 / (2 * K + 2) * (L : â„) ^ Î³) :=
+  have hK_log : K * Real.log (L : ℝ) ≤ K * (1 / (2 * K + 2) * (L : ℝ) ^ γ) :=
     mul_le_mul_of_nonneg_left hlo_bound (le_of_lt hK_pos)
   have hK_frac : K * (1 / (2 * K + 2)) < 1 / 2 := by
     rw [mul_one_div]
-    rw [div_lt_div_iffâ‚€ (by positivity : (0 : â„) < 2 * K + 2) two_pos]
+    rw [div_lt_div_iff₀ (by positivity : (0 : ℝ) < 2 * K + 2) two_pos]
     linarith
-  have hrw : T * (2 * d_H * Real.log (L : â„)) = K * Real.log (L : â„) := by
+  have hrw : T * (2 * d_H * Real.log (L : ℝ)) = K * Real.log (L : ℝ) := by
     rw [hK_def]; ring
-  rw [gt_iff_lt, â† sub_pos, hrw]
-  have h_half : K * Real.log (L : â„) < (1 / 2) * (L : â„) ^ Î³ := by
-    calc K * Real.log (L : â„)
-        â‰¤ K * (1 / (2 * K + 2) * (L : â„) ^ Î³) := hK_log
-      _ = K * (1 / (2 * K + 2)) * (L : â„) ^ Î³ := by ring
-      _ < (1 / 2) * (L : â„) ^ Î³ :=
+  rw [gt_iff_lt, ← sub_pos, hrw]
+  have h_half : K * Real.log (L : ℝ) < (1 / 2) * (L : ℝ) ^ γ := by
+    calc K * Real.log (L : ℝ)
+        ≤ K * (1 / (2 * K + 2) * (L : ℝ) ^ γ) := hK_log
+      _ = K * (1 / (2 * K + 2)) * (L : ℝ) ^ γ := by ring
+      _ < (1 / 2) * (L : ℝ) ^ γ :=
           mul_lt_mul_of_pos_right hK_frac hrpow_pos
   linarith
 
- def free_energy_diverges_at_temp (sys : QMSystem) (T : â„) : Prop :=
-   T > 0 âˆ§ âˆ€ C : â„, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’ sys.freeEnergyBarrier L T > C
+ def free_energy_diverges_at_temp (sys : QMSystem) (T : ℝ) : Prop :=
+   T > 0 ∧ ∀ C : ℝ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ → sys.freeEnergyBarrier L T > C
 
- def free_energy_diverges_at_beta (sys : QMSystem) (Î² : â„) : Prop :=
-   Î² > 0 âˆ§ free_energy_diverges_at_temp sys (1 / Î²)
+ def free_energy_diverges_at_beta (sys : QMSystem) (β : ℝ) : Prop :=
+   β > 0 ∧ free_energy_diverges_at_temp sys (1 / β)
 
   structure FractalBarrierBridge (sys : QMSystem) where
-    exponent : â„
-    energyConst : â„
+    exponent : ℝ
+    energyConst : ℝ
     exponent_pos : exponent > 0
     energyConst_pos : energyConst > 0
-    energy_lower : âˆ€ L : â„•, L > 1 â†’ energyConst * (L : â„) ^ exponent â‰¤ sys.energyBarrier L
+    energy_lower : ∀ L : ℕ, L > 1 → energyConst * (L : ℝ) ^ exponent ≤ sys.energyBarrier L
 
   structure RestrictedFractalEntropyModel (sys : QMSystem) where
-    entropyConst : â„
+    entropyConst : ℝ
     entropyConst_pos : entropyConst > 0
-    entropy_upper : âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¤ entropyConst * Real.log L
+    entropy_upper : ∀ L : ℕ, L > 1 → sys.pathEntropy L ≤ entropyConst * Real.log L
 
   structure RestrictedGeometryEntropyWitness (sys : QMSystem) (fp : FractalParams) where
-    bottleneckRadius : â„• â†’ â„
-    alpha : â„
-    alpha_nonneg : 0 â‰¤ alpha
+    bottleneckRadius : ℕ → ℝ
+    alpha : ℝ
+    alpha_nonneg : 0 ≤ alpha
     alpha_lt_one : alpha < 1
-    radius_pos : âˆ€ L : â„•, L > 1 â†’ 0 < bottleneckRadius L
-    radius_lower : âˆ€ L : â„•, L > 1 â†’ (L : â„) ^ alpha â‰¤ bottleneckRadius L
+    radius_pos : ∀ L : ℕ, L > 1 → 0 < bottleneckRadius L
+    radius_lower : ∀ L : ℕ, L > 1 → (L : ℝ) ^ alpha ≤ bottleneckRadius L
     entropy_upper_from_radius :
-      âˆ€ L : â„•, L > 1 â†’
-        sys.pathEntropy L â‰¤ fractalPlacementEntropy fp (L : â„) (bottleneckRadius L)
+      ∀ L : ℕ, L > 1 →
+        sys.pathEntropy L ≤ fractalPlacementEntropy fp (L : ℝ) (bottleneckRadius L)
 
   structure RestrictedGeometryEntropyCoreWitness (sys : QMSystem) (fp : FractalParams) where
-    bottleneckRadius : â„• â†’ â„
-    alpha : â„
+    bottleneckRadius : ℕ → ℝ
+    alpha : ℝ
     alpha_lt_one : alpha < 1
-    radius_lower : âˆ€ L : â„•, L > 1 â†’ (L : â„) ^ alpha â‰¤ bottleneckRadius L
+    radius_lower : ∀ L : ℕ, L > 1 → (L : ℝ) ^ alpha ≤ bottleneckRadius L
     entropy_upper_from_radius :
-      âˆ€ L : â„•, L > 1 â†’
-        sys.pathEntropy L â‰¤ fractalPlacementEntropy fp (L : â„) (bottleneckRadius L)
+      ∀ L : ℕ, L > 1 →
+        sys.pathEntropy L ≤ fractalPlacementEntropy fp (L : ℝ) (bottleneckRadius L)
 
   def restrictedGeometryEntropyCoreWitness_of_restrictedGeometryEntropyWitness
       (sys : QMSystem) (fp : FractalParams)
@@ -2431,32 +2431,32 @@ theorem fractal_free_energy_diverges
       { entropyConst := 2 * fp.hausdorffDim * (1 - w.alpha)
         entropyConst_pos := ?_
         entropy_upper := ?_ }
-    Â· have hd : 0 < fp.hausdorffDim := fp.hausdorffDim_pos
+    · have hd : 0 < fp.hausdorffDim := fp.hausdorffDim_pos
       have halpha : 0 < 1 - w.alpha := sub_pos.mpr w.alpha_lt_one
       nlinarith
-    Â· intro L hL
-      have hLpos : 0 < (L : â„) := by
+    · intro L hL
+      have hLpos : 0 < (L : ℝ) := by
         exact_mod_cast (Nat.lt_trans Nat.zero_lt_one hL)
-      have hcoeff_nonneg : 0 â‰¤ 2 * fp.hausdorffDim := by
+      have hcoeff_nonneg : 0 ≤ 2 * fp.hausdorffDim := by
         have hd : 0 < fp.hausdorffDim := fp.hausdorffDim_pos
         nlinarith
       have hradius_lower := w.radius_lower L hL
-      have hlog_radius_lower : w.alpha * Real.log (L : â„) â‰¤ Real.log (w.bottleneckRadius L) := by
+      have hlog_radius_lower : w.alpha * Real.log (L : ℝ) ≤ Real.log (w.bottleneckRadius L) := by
         have hlog := Real.log_le_log (Real.rpow_pos_of_pos hLpos w.alpha) hradius_lower
         simpa [Real.log_rpow hLpos] using hlog
       have hdiff :
-          Real.log (L : â„) - Real.log (w.bottleneckRadius L) â‰¤
-            Real.log (L : â„) - w.alpha * Real.log (L : â„) := by
+          Real.log (L : ℝ) - Real.log (w.bottleneckRadius L) ≤
+            Real.log (L : ℝ) - w.alpha * Real.log (L : ℝ) := by
         linarith
       calc
         sys.pathEntropy L
-            â‰¤ fractalPlacementEntropy fp (L : â„) (w.bottleneckRadius L) :=
+            ≤ fractalPlacementEntropy fp (L : ℝ) (w.bottleneckRadius L) :=
                 w.entropy_upper_from_radius L hL
-        _ = 2 * fp.hausdorffDim * (Real.log (L : â„) - Real.log (w.bottleneckRadius L)) := by
+        _ = 2 * fp.hausdorffDim * (Real.log (L : ℝ) - Real.log (w.bottleneckRadius L)) := by
               simp [fractalPlacementEntropy]
-        _ â‰¤ 2 * fp.hausdorffDim * (Real.log (L : â„) - w.alpha * Real.log (L : â„)) :=
+        _ ≤ 2 * fp.hausdorffDim * (Real.log (L : ℝ) - w.alpha * Real.log (L : ℝ)) :=
               mul_le_mul_of_nonneg_left hdiff hcoeff_nonneg
-        _ = (2 * fp.hausdorffDim * (1 - w.alpha)) * Real.log (L : â„) := by ring
+        _ = (2 * fp.hausdorffDim * (1 - w.alpha)) * Real.log (L : ℝ) := by ring
 
   noncomputable def restrictedFractalEntropyModel_of_restrictedGeometryEntropyWitness
       (sys : QMSystem) (fp : FractalParams)
@@ -2471,24 +2471,24 @@ theorem fractal_free_energy_diverges
 
   structure DaviesGlauberPositiveLifetimeBridge (sys : QMSystem) where
     dynamics_supported :
-      sys.dynamics = ThermalDynamics.davies âˆ¨ sys.dynamics = ThermalDynamics.glauber
+      sys.dynamics = ThermalDynamics.davies ∨ sys.dynamics = ThermalDynamics.glauber
     superpolynomial_of_diverging_free_energy :
-      âˆ€ Î² : â„, 0 < Î² â†’
-        free_energy_diverges_at_temp sys (1 / Î²) â†’
-        superpolynomial_lifetime_at_beta sys Î²
+      ∀ β : ℝ, 0 < β →
+        free_energy_diverges_at_temp sys (1 / β) →
+        superpolynomial_lifetime_at_beta sys β
 
   structure GraphCodeBoundaryWitness (sys : QMSystem) where
-    boundaryMeasure : â„• â†’ â„
-    boundaryCoeff : â„
+    boundaryMeasure : ℕ → ℝ
+    boundaryCoeff : ℝ
     boundaryCoeff_pos : boundaryCoeff > 0
     energy_from_boundary :
-      âˆ€ L : â„•, L > 1 â†’ boundaryCoeff * boundaryMeasure L â‰¤ sys.energyBarrier L
-    exponent : â„
+      ∀ L : ℕ, L > 1 → boundaryCoeff * boundaryMeasure L ≤ sys.energyBarrier L
+    exponent : ℝ
     exponent_pos : exponent > 0
-    growthConst : â„
+    growthConst : ℝ
     growthConst_pos : growthConst > 0
     growth_lower :
-      âˆ€ L : â„•, L > 1 â†’ growthConst * (L : â„) ^ exponent â‰¤ boundaryMeasure L
+      ∀ L : ℕ, L > 1 → growthConst * (L : ℝ) ^ exponent ≤ boundaryMeasure L
 
   def fractalBarrierBridge_of_graphCodeBoundaryWitness
       (sys : QMSystem) (w : GraphCodeBoundaryWitness sys) :
@@ -2503,11 +2503,11 @@ theorem fractal_free_energy_diverges
     have hgrowth := w.growth_lower L hL
     have henergy := w.energy_from_boundary L hL
     calc
-      (w.boundaryCoeff * w.growthConst) * (L : â„) ^ w.exponent
-          = w.boundaryCoeff * (w.growthConst * (L : â„) ^ w.exponent) := by ring
-      _ â‰¤ w.boundaryCoeff * w.boundaryMeasure L := by
+      (w.boundaryCoeff * w.growthConst) * (L : ℝ) ^ w.exponent
+          = w.boundaryCoeff * (w.growthConst * (L : ℝ) ^ w.exponent) := by ring
+      _ ≤ w.boundaryCoeff * w.boundaryMeasure L := by
           exact mul_le_mul_of_nonneg_left hgrowth (le_of_lt w.boundaryCoeff_pos)
-      _ â‰¤ sys.energyBarrier L := henergy
+      _ ≤ sys.energyBarrier L := henergy
 
   def fractalPhysicalRoute_of_graphCodeBoundaryWitness
       (sys : QMSystem) (w : GraphCodeBoundaryWitness sys)
@@ -2534,14 +2534,14 @@ theorem fractal_free_energy_diverges
         (restrictedFractalEntropyModel_of_restrictedGeometryEntropyCoreWitness sys fp entropy)
 
   structure PolynomialPathCountEntropyWitness (sys : QMSystem) where
-    pathCount : â„• â†’ â„•
-    exponent : â„
+    pathCount : ℕ → ℕ
+    exponent : ℝ
     exponent_pos : exponent > 0
-    pathCount_pos : âˆ€ L : â„•, L > 1 â†’ 0 < pathCount L
+    pathCount_pos : ∀ L : ℕ, L > 1 → 0 < pathCount L
     entropy_le_log_pathCount :
-      âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¤ Real.log (pathCount L)
+      ∀ L : ℕ, L > 1 → sys.pathEntropy L ≤ Real.log (pathCount L)
     pathCount_poly_upper :
-      âˆ€ L : â„•, L > 1 â†’ (pathCount L : â„) â‰¤ (L : â„) ^ exponent
+      ∀ L : ℕ, L > 1 → (pathCount L : ℝ) ≤ (L : ℝ) ^ exponent
 
   def restrictedFractalEntropyModel_of_polynomialPathCountEntropyWitness
       (sys : QMSystem) (w : PolynomialPathCountEntropyWitness sys) :
@@ -2551,17 +2551,17 @@ theorem fractal_free_energy_diverges
         entropyConst_pos := w.exponent_pos
         entropy_upper := ?_ }
     intro L hL
-    have hcount_pos : (0 : â„) < (w.pathCount L : â„) := by
+    have hcount_pos : (0 : ℝ) < (w.pathCount L : ℝ) := by
       exact_mod_cast w.pathCount_pos L hL
     have hcount_upper := w.pathCount_poly_upper L hL
-    have hL_pos : (0 : â„) < (L : â„) := by
+    have hL_pos : (0 : ℝ) < (L : ℝ) := by
       exact_mod_cast Nat.lt_trans Nat.zero_lt_one hL
-    have hlog_upper : Real.log (w.pathCount L) â‰¤ Real.log ((L : â„) ^ w.exponent) := by
+    have hlog_upper : Real.log (w.pathCount L) ≤ Real.log ((L : ℝ) ^ w.exponent) := by
       exact Real.log_le_log hcount_pos hcount_upper
     calc
-      sys.pathEntropy L â‰¤ Real.log (w.pathCount L) := w.entropy_le_log_pathCount L hL
-      _ â‰¤ Real.log ((L : â„) ^ w.exponent) := hlog_upper
-      _ = w.exponent * Real.log (L : â„) := by rw [Real.log_rpow hL_pos]
+      sys.pathEntropy L ≤ Real.log (w.pathCount L) := w.entropy_le_log_pathCount L hL
+      _ ≤ Real.log ((L : ℝ) ^ w.exponent) := hlog_upper
+      _ = w.exponent * Real.log (L : ℝ) := by rw [Real.log_rpow hL_pos]
 
   def fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness
       (sys : QMSystem) (barrier : GraphCodeBoundaryWitness sys)
@@ -2572,67 +2572,67 @@ theorem fractal_free_energy_diverges
         (restrictedFractalEntropyModel_of_polynomialPathCountEntropyWitness sys entropy)
 
   theorem fractal_free_energy_diverges_weighted
-      (Î³ CE CS : â„) (hÎ³ : Î³ > 0) (hCE : CE > 0) (hCS : CS > 0) :
-      âˆ€ T : â„, T > 0 â†’
-        âˆ€ C : â„, âˆƒ Lâ‚€ : â„•, âˆ€ L : â„•, L > Lâ‚€ â†’
-          CE * (L : â„) ^ Î³ - T * (CS * Real.log L) > C := by
+      (γ CE CS : ℝ) (hγ : γ > 0) (hCE : CE > 0) (hCS : CS > 0) :
+      ∀ T : ℝ, T > 0 →
+        ∀ C : ℝ, ∃ L₀ : ℕ, ∀ L : ℕ, L > L₀ →
+          CE * (L : ℝ) ^ γ - T * (CS * Real.log L) > C := by
     intro T hT C
     have hT' : T / CE > 0 := div_pos hT hCE
     have hd : CS / 2 > 0 := by positivity
-    obtain âŸ¨Lâ‚€, hLâ‚€âŸ© :=
-      fractal_free_energy_diverges Î³ hÎ³ (CS / 2) hd (T / CE) hT' (C / CE)
-    refine âŸ¨Lâ‚€, ?_âŸ©
+    obtain ⟨L₀, hL₀⟩ :=
+      fractal_free_energy_diverges γ hγ (CS / 2) hd (T / CE) hT' (C / CE)
+    refine ⟨L₀, ?_⟩
     intro L hL
-    have hmain := hLâ‚€ L hL
+    have hmain := hL₀ L hL
     have hscaled :
-        CE * ((L : â„) ^ Î³ - (T / CE) * (2 * (CS / 2) * Real.log L)) > CE * (C / CE) := by
+        CE * ((L : ℝ) ^ γ - (T / CE) * (2 * (CS / 2) * Real.log L)) > CE * (C / CE) := by
       nlinarith
     have hTdiv : CE * (T / CE) = T := by
       field_simp [hCE.ne']
     have hCdiv : CE * (C / CE) = C := by
       field_simp [hCE.ne']
     have hrewrite :
-        CE * ((L : â„) ^ Î³ - (T / CE) * (2 * (CS / 2) * Real.log L)) =
-          CE * (L : â„) ^ Î³ - T * (CS * Real.log L) := by
+        CE * ((L : ℝ) ^ γ - (T / CE) * (2 * (CS / 2) * Real.log L)) =
+          CE * (L : ℝ) ^ γ - T * (CS * Real.log L) := by
       calc
-        CE * ((L : â„) ^ Î³ - (T / CE) * (2 * (CS / 2) * Real.log L))
-            = CE * (L : â„) ^ Î³ - CE * ((T / CE) * (2 * (CS / 2) * Real.log L)) := by ring
-        _ = CE * (L : â„) ^ Î³ - (CE * (T / CE)) * (2 * (CS / 2) * Real.log L) := by ring
-        _ = CE * (L : â„) ^ Î³ - T * (2 * (CS / 2) * Real.log L) := by rw [hTdiv]
-        _ = CE * (L : â„) ^ Î³ - T * (CS * Real.log L) := by ring
+        CE * ((L : ℝ) ^ γ - (T / CE) * (2 * (CS / 2) * Real.log L))
+            = CE * (L : ℝ) ^ γ - CE * ((T / CE) * (2 * (CS / 2) * Real.log L)) := by ring
+        _ = CE * (L : ℝ) ^ γ - (CE * (T / CE)) * (2 * (CS / 2) * Real.log L) := by ring
+        _ = CE * (L : ℝ) ^ γ - T * (2 * (CS / 2) * Real.log L) := by rw [hTdiv]
+        _ = CE * (L : ℝ) ^ γ - T * (CS * Real.log L) := by ring
     rwa [hrewrite, hCdiv] at hscaled
 
  theorem free_energy_diverges_at_temp_of_poly_energy_lower_and_log_entropy_upper
-     (sys : QMSystem) (Î³ CE CS T : â„) :
-     free_energy_consistent sys â†’
-     Î³ > 0 â†’
-     CE > 0 â†’
-     (âˆ€ L : â„•, L > 1 â†’ CE * (L : â„) ^ Î³ â‰¤ sys.energyBarrier L) â†’
-     CS > 0 â†’
-     (âˆ€ L : â„•, L > 1 â†’ sys.pathEntropy L â‰¤ CS * Real.log L) â†’
-     T > 0 â†’
+     (sys : QMSystem) (γ CE CS T : ℝ) :
+     free_energy_consistent sys →
+     γ > 0 →
+     CE > 0 →
+     (∀ L : ℕ, L > 1 → CE * (L : ℝ) ^ γ ≤ sys.energyBarrier L) →
+     CS > 0 →
+     (∀ L : ℕ, L > 1 → sys.pathEntropy L ≤ CS * Real.log L) →
+     T > 0 →
      free_energy_diverges_at_temp sys T := by
-   intro hfree hÎ³ hCE hE hCS hS hT
-   refine âŸ¨hT, ?_âŸ©
+   intro hfree hγ hCE hE hCS hS hT
+   refine ⟨hT, ?_⟩
    intro C
-   obtain âŸ¨Lâ‚€, hLâ‚€âŸ© :=
-     fractal_free_energy_diverges_weighted Î³ CE CS hÎ³ hCE hCS T hT C
-   refine âŸ¨max Lâ‚€ 1, ?_âŸ©
+   obtain ⟨L₀, hL₀⟩ :=
+     fractal_free_energy_diverges_weighted γ CE CS hγ hCE hCS T hT C
+   refine ⟨max L₀ 1, ?_⟩
    intro L hL
    have hL1 : L > 1 := by omega
    have hfreeL := hfree L T hT
    have henergy := hE L hL1
    have hentropy := hS L hL1
-   have hlower := hLâ‚€ L (by omega)
-   have hentropy_neg : -T * sys.pathEntropy L â‰¥ -T * (CS * Real.log L) := by
+   have hlower := hL₀ L (by omega)
+   have hentropy_neg : -T * sys.pathEntropy L ≥ -T * (CS * Real.log L) := by
      nlinarith
    rw [hfreeL]
    nlinarith
 
  theorem free_energy_diverges_at_temp_of_fractal_physical_route
      (sys : QMSystem) (route : FractalPhysicalRoute sys) :
-     free_energy_consistent sys â†’
-     âˆ€ T : â„, T > 0 â†’ free_energy_diverges_at_temp sys T := by
+     free_energy_consistent sys →
+     ∀ T : ℝ, T > 0 → free_energy_diverges_at_temp sys T := by
    intro hfree T hT
    exact free_energy_diverges_at_temp_of_poly_energy_lower_and_log_entropy_upper
      sys route.barrierBridge.exponent route.barrierBridge.energyConst
@@ -2647,45 +2647,45 @@ theorem fractal_free_energy_diverges
 
  theorem free_energy_diverges_at_beta_of_fractal_physical_route
      (sys : QMSystem) (route : FractalPhysicalRoute sys) :
-     free_energy_consistent sys â†’
-     âˆ€ Î² : â„, Î² > 0 â†’ free_energy_diverges_at_beta sys Î² := by
-   intro hfree Î² hÎ²
-   refine âŸ¨hÎ², ?_âŸ©
+     free_energy_consistent sys →
+     ∀ β : ℝ, β > 0 → free_energy_diverges_at_beta sys β := by
+   intro hfree β hβ
+   refine ⟨hβ, ?_⟩
    exact free_energy_diverges_at_temp_of_fractal_physical_route sys route hfree
-     (1 / Î²) (one_div_pos.mpr hÎ²)
+     (1 / β) (one_div_pos.mpr hβ)
 
  theorem superpolynomial_lifetime_at_beta_of_fractal_physical_route
      (sys : QMSystem) (route : FractalPhysicalRoute sys)
      (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-     free_energy_consistent sys â†’
-     âˆ€ Î² : â„, Î² > 0 â†’ superpolynomial_lifetime_at_beta sys Î² := by
-   intro hfree Î² hÎ²
-   exact hdyn.superpolynomial_of_diverging_free_energy Î² hÎ²
-     (free_energy_diverges_at_beta_of_fractal_physical_route sys route hfree Î² hÎ²).2
+     free_energy_consistent sys →
+     ∀ β : ℝ, β > 0 → superpolynomial_lifetime_at_beta sys β := by
+   intro hfree β hβ
+   exact hdyn.superpolynomial_of_diverging_free_energy β hβ
+     (free_energy_diverges_at_beta_of_fractal_physical_route sys route hfree β hβ).2
 
  theorem superpolynomial_lifetime_upto_beta_of_fractal_physical_route
      (sys : QMSystem) (route : FractalPhysicalRoute sys)
      (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-     free_energy_consistent sys â†’
-     âˆ€ Î²max : â„, Î²max > 0 â†’ superpolynomial_lifetime_upto_beta sys Î²max := by
-   intro hfree Î²max hÎ²max
-   refine âŸ¨Î²max, le_rfl, ?_âŸ©
-   exact superpolynomial_lifetime_at_beta_of_fractal_physical_route sys route hdyn hfree Î²max hÎ²max
+     free_energy_consistent sys →
+     ∀ βmax : ℝ, βmax > 0 → superpolynomial_lifetime_upto_beta sys βmax := by
+   intro hfree βmax hβmax
+   refine ⟨βmax, le_rfl, ?_⟩
+   exact superpolynomial_lifetime_at_beta_of_fractal_physical_route sys route hdyn hfree βmax hβmax
 
  theorem satisfies_diverging_lifetime_quant_of_fractal_physical_route
      (sys : QMSystem) (route : FractalPhysicalRoute sys)
      (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-     free_energy_consistent sys â†’
+     free_energy_consistent sys →
      satisfies_diverging_lifetime_quant sys := by
    intro hfree
    exact (satisfies_diverging_lifetime_quant_iff_exists_superpolynomial_beta sys).2
-     âŸ¨1, superpolynomial_lifetime_at_beta_of_fractal_physical_route sys route hdyn hfree 1 zero_lt_oneâŸ©
+     ⟨1, superpolynomial_lifetime_at_beta_of_fractal_physical_route sys route hdyn hfree 1 zero_lt_one⟩
 
  theorem free_energy_diverges_at_temp_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyWitness sys fp) :
-      free_energy_consistent sys â†’
-      âˆ€ T : â„, T > 0 â†’ free_energy_diverges_at_temp sys T := by
+      free_energy_consistent sys →
+      ∀ T : ℝ, T > 0 → free_energy_diverges_at_temp sys T := by
     intro hfree T hT
     exact free_energy_diverges_at_temp_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness sys fp barrier entropy)
@@ -2694,8 +2694,8 @@ theorem fractal_free_energy_diverges
  theorem free_energy_diverges_at_temp_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyCoreWitness sys fp) :
-      free_energy_consistent sys â†’
-      âˆ€ T : â„, T > 0 â†’ free_energy_diverges_at_temp sys T := by
+      free_energy_consistent sys →
+      ∀ T : ℝ, T > 0 → free_energy_diverges_at_temp sys T := by
     intro hfree T hT
     exact free_energy_diverges_at_temp_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness sys fp barrier entropy)
@@ -2704,72 +2704,72 @@ theorem fractal_free_energy_diverges
  theorem free_energy_diverges_at_beta_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyWitness sys fp) :
-      free_energy_consistent sys â†’
-      âˆ€ Î² : â„, Î² > 0 â†’ free_energy_diverges_at_beta sys Î² := by
-    intro hfree Î² hÎ²
+      free_energy_consistent sys →
+      ∀ β : ℝ, β > 0 → free_energy_diverges_at_beta sys β := by
+    intro hfree β hβ
     exact free_energy_diverges_at_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness sys fp barrier entropy)
-      hfree Î² hÎ²
+      hfree β hβ
 
  theorem free_energy_diverges_at_beta_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyCoreWitness sys fp) :
-      free_energy_consistent sys â†’
-      âˆ€ Î² : â„, Î² > 0 â†’ free_energy_diverges_at_beta sys Î² := by
-    intro hfree Î² hÎ²
+      free_energy_consistent sys →
+      ∀ β : ℝ, β > 0 → free_energy_diverges_at_beta sys β := by
+    intro hfree β hβ
     exact free_energy_diverges_at_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness sys fp barrier entropy)
-      hfree Î² hÎ²
+      hfree β hβ
 
  theorem superpolynomial_lifetime_at_beta_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyWitness sys fp)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
-      âˆ€ Î² : â„, Î² > 0 â†’ superpolynomial_lifetime_at_beta sys Î² := by
-    intro hfree Î² hÎ²
+      free_energy_consistent sys →
+      ∀ β : ℝ, β > 0 → superpolynomial_lifetime_at_beta sys β := by
+    intro hfree β hβ
     exact superpolynomial_lifetime_at_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness sys fp barrier entropy)
-      hdyn hfree Î² hÎ²
+      hdyn hfree β hβ
 
  theorem superpolynomial_lifetime_at_beta_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyCoreWitness sys fp)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
-      âˆ€ Î² : â„, Î² > 0 â†’ superpolynomial_lifetime_at_beta sys Î² := by
-    intro hfree Î² hÎ²
+      free_energy_consistent sys →
+      ∀ β : ℝ, β > 0 → superpolynomial_lifetime_at_beta sys β := by
+    intro hfree β hβ
     exact superpolynomial_lifetime_at_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness sys fp barrier entropy)
-      hdyn hfree Î² hÎ²
+      hdyn hfree β hβ
 
  theorem superpolynomial_lifetime_upto_beta_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyWitness sys fp)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
-      âˆ€ Î²max : â„, Î²max > 0 â†’ superpolynomial_lifetime_upto_beta sys Î²max := by
-    intro hfree Î²max hÎ²max
+      free_energy_consistent sys →
+      ∀ βmax : ℝ, βmax > 0 → superpolynomial_lifetime_upto_beta sys βmax := by
+    intro hfree βmax hβmax
     exact superpolynomial_lifetime_upto_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness sys fp barrier entropy)
-      hdyn hfree Î²max hÎ²max
+      hdyn hfree βmax hβmax
 
  theorem superpolynomial_lifetime_upto_beta_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyCoreWitness sys fp)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
-      âˆ€ Î²max : â„, Î²max > 0 â†’ superpolynomial_lifetime_upto_beta sys Î²max := by
-    intro hfree Î²max hÎ²max
+      free_energy_consistent sys →
+      ∀ βmax : ℝ, βmax > 0 → superpolynomial_lifetime_upto_beta sys βmax := by
+    intro hfree βmax hβmax
     exact superpolynomial_lifetime_upto_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyCoreWitness sys fp barrier entropy)
-      hdyn hfree Î²max hÎ²max
+      hdyn hfree βmax hβmax
 
  theorem satisfies_diverging_lifetime_quant_of_graphCodeBoundaryWitness_and_restrictedGeometryEntropyWitness
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyWitness sys fp)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
+      free_energy_consistent sys →
       satisfies_diverging_lifetime_quant sys := by
     intro hfree
     exact satisfies_diverging_lifetime_quant_of_fractal_physical_route sys
@@ -2780,7 +2780,7 @@ theorem fractal_free_energy_diverges
       (sys : QMSystem) (fp : FractalParams) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : RestrictedGeometryEntropyCoreWitness sys fp)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
+      free_energy_consistent sys →
       satisfies_diverging_lifetime_quant sys := by
     intro hfree
     exact satisfies_diverging_lifetime_quant_of_fractal_physical_route sys
@@ -2790,31 +2790,31 @@ theorem fractal_free_energy_diverges
  theorem not_restrictedGeometryEntropyCoreWitness_of_low_barrier_torus_family
       (sys : QMSystem) (fp : FractalParams)
       (entropy : RestrictedGeometryEntropyCoreWitness sys fp)
-      (halpha_nonneg : 0 â‰¤ entropy.alpha)
-      (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-      (âˆ€ L : â„•, L > 1 â†’
-        sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
+      (halpha_nonneg : 0 ≤ entropy.alpha)
+      (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+      (∀ L : ℕ, L > 1 →
+        sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
       False := by
     intro hpaths
-    have hlow : sys.pathEntropy 2 â‰¥ 3 * Real.log 2 := by
+    have hlow : sys.pathEntropy 2 ≥ 3 * Real.log 2 := by
       exact path_entropy_three_log_lower_bound_of_low_barrier_torus_family sys F hpaths 2 (by norm_num)
     have hupper :=
       (restrictedFractalEntropyModel_of_restrictedGeometryEntropyCoreWitness sys fp entropy).entropy_upper 2
         (by norm_num)
-    change sys.pathEntropy 2 â‰¤ (2 * fp.hausdorffDim * (1 - entropy.alpha)) * Real.log 2 at hupper
-    have hcoeff_nonneg : 0 â‰¤ 2 * fp.hausdorffDim := by
+    change sys.pathEntropy 2 ≤ (2 * fp.hausdorffDim * (1 - entropy.alpha)) * Real.log 2 at hupper
+    have hcoeff_nonneg : 0 ≤ 2 * fp.hausdorffDim := by
       have hd : 0 < fp.hausdorffDim := fp.hausdorffDim_pos
       nlinarith
-    have hfactor_nonneg : 0 â‰¤ 1 - entropy.alpha := by
+    have hfactor_nonneg : 0 ≤ 1 - entropy.alpha := by
       linarith [entropy.alpha_lt_one]
-    have hfactor_le_one : 1 - entropy.alpha â‰¤ 1 := by
+    have hfactor_le_one : 1 - entropy.alpha ≤ 1 := by
       linarith
-    have hcoeff_le : 2 * fp.hausdorffDim * (1 - entropy.alpha) â‰¤ 2 * fp.hausdorffDim := by
+    have hcoeff_le : 2 * fp.hausdorffDim * (1 - entropy.alpha) ≤ 2 * fp.hausdorffDim := by
       nlinarith
     have hcoeff_lt_three : 2 * fp.hausdorffDim * (1 - entropy.alpha) < 3 := by
       exact lt_of_le_of_lt hcoeff_le fp.h_embed
     have hlog2_pos : 0 < Real.log 2 := by
-      have htwo : (1 : â„) < 2 := by norm_num
+      have htwo : (1 : ℝ) < 2 := by norm_num
       simpa using Real.log_pos htwo
     have hupper_strict : sys.pathEntropy 2 < 3 * Real.log 2 := by
       have hscaled :
@@ -2826,9 +2826,9 @@ theorem fractal_free_energy_diverges
  theorem not_restrictedGeometryEntropyWitness_of_low_barrier_torus_family
       (sys : QMSystem) (fp : FractalParams)
       (entropy : RestrictedGeometryEntropyWitness sys fp)
-      (F : âˆ€ L : â„•, A1Localisable.LowBarrierTorusTransportFamily L) :
-      (âˆ€ L : â„•, L > 1 â†’
-        sys.pathEntropy L â‰¥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) â†’
+      (F : ∀ L : ℕ, A1Localisable.LowBarrierTorusTransportFamily L) :
+      (∀ L : ℕ, L > 1 →
+        sys.pathEntropy L ≥ Real.log (A1Localisable.torus_path_count L (F L).toTransportFamily)) →
       False := by
     intro hpaths
     exact not_restrictedGeometryEntropyCoreWitness_of_low_barrier_torus_family
@@ -2841,30 +2841,30 @@ theorem fractal_free_energy_diverges
  theorem not_restrictedGeometryEntropyCoreWitness_of_open_transport_family
       (sys : QMSystem) (fp : FractalParams)
       (entropy : RestrictedGeometryEntropyCoreWitness sys fp)
-      (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L))
-      (Î± : â„)
-      (hÎ± : Î± > 0)
-      (hgrowth : âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±)
-      (hgap : âˆ€ L : â„•, L > 1 â†’ L > 2 * r L)
-      (hcoeff : 2 * fp.hausdorffDim * (1 - entropy.alpha) < 3 * Î±) :
-      (âˆ€ L : â„•, L > 1 â†’
-        sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
+      (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L))
+      (α : ℝ)
+      (hα : α > 0)
+      (hgrowth : ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α)
+      (hgap : ∀ L : ℕ, L > 1 → L > 2 * r L)
+      (hcoeff : 2 * fp.hausdorffDim * (1 - entropy.alpha) < 3 * α) :
+      (∀ L : ℕ, L > 1 →
+        sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
       False := by
     intro hpaths
-    have hlow : sys.pathEntropy 2 â‰¥ (3 * Î±) * Real.log 2 := by
+    have hlow : sys.pathEntropy 2 ≥ (3 * α) * Real.log 2 := by
       exact path_entropy_three_alpha_log_lower_bound_of_open_transport_family
-        sys r F Î± hÎ± hgrowth hgap hpaths 2 (by norm_num)
+        sys r F α hα hgrowth hgap hpaths 2 (by norm_num)
     have hupper :=
       (restrictedFractalEntropyModel_of_restrictedGeometryEntropyCoreWitness sys fp entropy).entropy_upper 2
         (by norm_num)
-    change sys.pathEntropy 2 â‰¤ (2 * fp.hausdorffDim * (1 - entropy.alpha)) * Real.log 2 at hupper
+    change sys.pathEntropy 2 ≤ (2 * fp.hausdorffDim * (1 - entropy.alpha)) * Real.log 2 at hupper
     have hlog2_pos : 0 < Real.log 2 := by
-      have htwo : (1 : â„) < 2 := by norm_num
+      have htwo : (1 : ℝ) < 2 := by norm_num
       simpa using Real.log_pos htwo
-    have hupper_strict : sys.pathEntropy 2 < (3 * Î±) * Real.log 2 := by
+    have hupper_strict : sys.pathEntropy 2 < (3 * α) * Real.log 2 := by
       have hscaled :
           (2 * fp.hausdorffDim * (1 - entropy.alpha)) * Real.log 2 <
-            (3 * Î±) * Real.log 2 := by
+            (3 * α) * Real.log 2 := by
         exact mul_lt_mul_of_pos_right hcoeff hlog2_pos
       linarith
     linarith
@@ -2872,26 +2872,26 @@ theorem fractal_free_energy_diverges
  theorem not_restrictedGeometryEntropyWitness_of_open_transport_family
       (sys : QMSystem) (fp : FractalParams)
       (entropy : RestrictedGeometryEntropyWitness sys fp)
-      (r : â„• â†’ â„•) (F : âˆ€ L : â„•, A1Localisable.OpenTransportFamily L (r L))
-      (Î± : â„)
-      (hÎ± : Î± > 0)
-      (hgrowth : âˆ€ L : â„•, L > 1 â†’ (((L - 2 * r L : â„•) : â„)) â‰¥ (L : â„) ^ Î±)
-      (hgap : âˆ€ L : â„•, L > 1 â†’ L > 2 * r L)
-      (hcoeff : 2 * fp.hausdorffDim * (1 - entropy.alpha) < 3 * Î±) :
-      (âˆ€ L : â„•, L > 1 â†’
-        sys.pathEntropy L â‰¥ Real.log (A1Localisable.open_path_count L (r L) (F L))) â†’
+      (r : ℕ → ℕ) (F : ∀ L : ℕ, A1Localisable.OpenTransportFamily L (r L))
+      (α : ℝ)
+      (hα : α > 0)
+      (hgrowth : ∀ L : ℕ, L > 1 → (((L - 2 * r L : ℕ) : ℝ)) ≥ (L : ℝ) ^ α)
+      (hgap : ∀ L : ℕ, L > 1 → L > 2 * r L)
+      (hcoeff : 2 * fp.hausdorffDim * (1 - entropy.alpha) < 3 * α) :
+      (∀ L : ℕ, L > 1 →
+        sys.pathEntropy L ≥ Real.log (A1Localisable.open_path_count L (r L) (F L))) →
       False := by
     intro hpaths
     exact not_restrictedGeometryEntropyCoreWitness_of_open_transport_family
       sys fp
       (restrictedGeometryEntropyCoreWitness_of_restrictedGeometryEntropyWitness sys fp entropy)
-      r F Î± hÎ± hgrowth hgap hcoeff hpaths
+      r F α hα hgrowth hgap hcoeff hpaths
 
  theorem free_energy_diverges_at_temp_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness
       (sys : QMSystem) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : PolynomialPathCountEntropyWitness sys) :
-      free_energy_consistent sys â†’
-      âˆ€ T : â„, T > 0 â†’ free_energy_diverges_at_temp sys T := by
+      free_energy_consistent sys →
+      ∀ T : ℝ, T > 0 → free_energy_diverges_at_temp sys T := by
     intro hfree T hT
     exact free_energy_diverges_at_temp_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness sys barrier entropy)
@@ -2900,40 +2900,40 @@ theorem fractal_free_energy_diverges
   theorem free_energy_diverges_at_beta_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness
       (sys : QMSystem) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : PolynomialPathCountEntropyWitness sys) :
-      free_energy_consistent sys â†’
-      âˆ€ Î² : â„, Î² > 0 â†’ free_energy_diverges_at_beta sys Î² := by
-    intro hfree Î² hÎ²
+      free_energy_consistent sys →
+      ∀ β : ℝ, β > 0 → free_energy_diverges_at_beta sys β := by
+    intro hfree β hβ
     exact free_energy_diverges_at_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness sys barrier entropy)
-      hfree Î² hÎ²
+      hfree β hβ
 
   theorem superpolynomial_lifetime_at_beta_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness
       (sys : QMSystem) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : PolynomialPathCountEntropyWitness sys)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
-      âˆ€ Î² : â„, Î² > 0 â†’ superpolynomial_lifetime_at_beta sys Î² := by
-    intro hfree Î² hÎ²
+      free_energy_consistent sys →
+      ∀ β : ℝ, β > 0 → superpolynomial_lifetime_at_beta sys β := by
+    intro hfree β hβ
     exact superpolynomial_lifetime_at_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness sys barrier entropy)
-      hdyn hfree Î² hÎ²
+      hdyn hfree β hβ
 
   theorem superpolynomial_lifetime_upto_beta_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness
       (sys : QMSystem) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : PolynomialPathCountEntropyWitness sys)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
-      âˆ€ Î²max : â„, Î²max > 0 â†’ superpolynomial_lifetime_upto_beta sys Î²max := by
-    intro hfree Î²max hÎ²max
+      free_energy_consistent sys →
+      ∀ βmax : ℝ, βmax > 0 → superpolynomial_lifetime_upto_beta sys βmax := by
+    intro hfree βmax hβmax
     exact superpolynomial_lifetime_upto_beta_of_fractal_physical_route sys
       (fractalPhysicalRoute_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness sys barrier entropy)
-      hdyn hfree Î²max hÎ²max
+      hdyn hfree βmax hβmax
 
   theorem satisfies_diverging_lifetime_quant_of_graphCodeBoundaryWitness_and_polynomialPathCountEntropyWitness
       (sys : QMSystem) (barrier : GraphCodeBoundaryWitness sys)
       (entropy : PolynomialPathCountEntropyWitness sys)
       (hdyn : DaviesGlauberPositiveLifetimeBridge sys) :
-      free_energy_consistent sys â†’
+      free_energy_consistent sys →
       satisfies_diverging_lifetime_quant sys := by
     intro hfree
     exact satisfies_diverging_lifetime_quant_of_fractal_physical_route sys
@@ -2954,53 +2954,53 @@ def classifyConstruction (barrierGrowsPolynomially : Bool)
   else if barrierGrowsPolynomially then .possible_if_isoperimetric
   else .open
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     PART 15: CLASSIFICATION OF RECENT CONSTRUCTIONS
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 /-- Classification results for all known 3D code families -/
 
 def classify_haah_cubic : SCQMVerdict :=
-  classifyConstruction false false  -- log barrier, fractal operators â†’ open
-  -- But A1' (TI orbit) proves entropy overwhelms â†’ actually impossible
+  classifyConstruction false false  -- log barrier, fractal operators → open
+  -- But A1' (TI orbit) proves entropy overwhelms → actually impossible
 
 def classify_layer_codes : SCQMVerdict :=
-  classifyConstruction true true    -- linear barrier, mobile anyons â†’ Case A
+  classifyConstruction true true    -- linear barrier, mobile anyons → Case A
 
 def classify_brell : SCQMVerdict :=
-  classifyConstruction true true    -- poly barrier, transportable at boundaries â†’ Case A
+  classifyConstruction true true    -- poly barrier, transportable at boundaries → Case A
 
 def classify_LWH_construction1 : SCQMVerdict :=
-  classifyConstruction false false  -- barrier unknown (depends on Conjecture 3.8) â†’ open
+  classifyConstruction false false  -- barrier unknown (depends on Conjecture 3.8) → open
 
 def classify_LWH_construction2 : SCQMVerdict :=
-  classifyConstruction false false  -- barrier unknown, fractal â†’ open
+  classifyConstruction false false  -- barrier unknown, fractal → open
   -- But IF isoperimetric holds: .possible_if_isoperimetric
 
 /-- Every Case A construction is not self-correcting -/
 theorem case_A_implies_no_SCQM :
-    âˆ€ b : Bool,
+    ∀ b : Bool,
       classifyConstruction b true = SCQMVerdict.impossible_case_A := by
   intro b; simp [classifyConstruction]
 
-/-! â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+/-! ═══════════════════════════════════════════════════════════════════════════
     SUMMARY (UPDATED)
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    ═══════════════════════════════════════════════════════════════════════════
     
     WHAT WE'VE DONE:
     1. Fixed critical literature ambiguity (P1 vs P2, barrier vs lifetime)
     2. Formalized as N-Partite (n=4) impossibility
-    3. Decomposed into ladder of lemmas (proven â†’ conjectured)
+    3. Decomposed into ladder of lemmas (proven → conjectured)
     4. Identified Attack Vector A as the critical path
     5. Validated with example systems achieving each triple
-    6. Proved layer code entropy bound (Î˜(L log L) overwhelms Î˜(L))
-    7. Established fractal self-correction criterion (L^Î³ â‰« log L)
+    6. Proved layer code entropy bound (Θ(L log L) overwhelms Θ(L))
+    7. Established fractal self-correction criterion (L^γ ≫ log L)
     8. Classified all 2024-2025 constructions through the framework
     
     AXIOMS: 8 (ladder structure + physics axioms)
     SORRYS: 0
     PROVEN: Free-energy bound, A1' orbit entropy, A3 mixing (from axioms),
-            A4 polyâ‰ diverging, attack_vector_A, entropy bounds (torus + open),
+            A4 poly≠diverging, attack_vector_A, entropy bounds (torus + open),
             all validation theorems, layer code classification, Case A impossibility.
     
     FRACTAL ISOPERIMETRIC INEQUALITY (see FractalIsoperimetric.lean):
@@ -3126,7 +3126,7 @@ theorem case_A_implies_no_SCQM :
             nonempty corollaries (`*_nonempty_of_add_gt`).
             Idea 3 base-case route is now formalized with corrected threshold:
             `faceTouchCheckLevel1` and
-            `touches_all_faces_of_card_ge_six_level_one` (k=1, card â‰¥ 6),
+            `touches_all_faces_of_card_ge_six_level_one` (k=1, card ≥ 6),
             together with the combined heavy-light directional route
             (`heavy_cutsets_of_two_distinct_heavyLight_directionalOccupancy`,
              `fractal_isoperimetric_of_two_distinct_heavyLight_directionalOccupancy`).
@@ -3167,11 +3167,11 @@ theorem case_A_implies_no_SCQM :
             (`quantum_memory/isoperimetric_certificates.json`) and a report
             (`quantum_memory/isoperimetric_resolve_report.md`).
             Exact CP-SAT results in this combinatorial model are:
-            - Global inequality check `|âˆ‚S|^2 â‰¥ |S|` under `|S| â‰¤ n/2`:
+            - Global inequality check `|∂S|^2 ≥ |S|` under `|S| ≤ n/2`:
               `k=1` is certified true, while `k=2` and `k=3` have certified
-              counterexamples (`|S|=32, |âˆ‚S|=4` at `k=2`; `|S|=256, |âˆ‚S|=8`
+              counterexamples (`|S|=32, |∂S|=4` at `k=2`; `|S|=256, |∂S|=8`
               at `k=3`).
-            - Exponent-`1/3` inequality check `|âˆ‚S|^3 â‰¥ |S|` under `|S| â‰¤ n/2`:
+            - Exponent-`1/3` inequality check `|∂S|^3 ≥ |S|` under `|S| ≤ n/2`:
               an exact SAT-style check shows `k=2` is certified infeasible for
               violations (i.e. no counterexample at `k=2`). For `k=3` and `k=4`,
               a bounded-time SAT search has not found a counterexample yet, but
@@ -3188,28 +3188,28 @@ theorem case_A_implies_no_SCQM :
             `fractal_isoperimetric_one_third_of_two_power_minCut`.
             This theorem packages the exact simplification you highlighted:
             if one proves the levelwise two-power cut bound
-            `boundarySize k S â‰¥ 2^k` for every non-empty half-subset
-            (`S.card â‰¥ 1`, `2 * S.card â‰¤ (carpetCells k).card`), then the full
-            isoperimetric statement follows with constants `Î» = 1`, `Î½ = 1/3`.
+            `boundarySize k S ≥ 2^k` for every non-empty half-subset
+            (`S.card ≥ 1`, `2 * S.card ≤ (carpetCells k).card`), then the full
+            isoperimetric statement follows with constants `λ = 1`, `ν = 1/3`.
             The arithmetic bridge for this route is explicit in
             `eight_pow_rpow_one_third_le_two_pow`.
-            In parallel, an unconditional inductive Î½=1/3 programme is now
+            In parallel, an unconditional inductive ν=1/3 programme is now
             partially closed inside `FractalIsoperimetric.lean`:
             - Light top-scale branch: `light_case_internal_one_third`
-              (subadditivity of \(x â†¦ x^{1/3}\) plus internal boundary sum).
+              (subadditivity of \(x ↦ x^{1/3}\) plus internal boundary sum).
             - Block-union branch: `block_union_case_one_third`
-              (two distinct fullâ†’empty cut edges on the 8-cycle yield
-              `â‰¥ 2Â·3^k` bridge boundary).
-            - A new quantitative â€œseparatorâ€ lemma based on Cantor rows:
+              (two distinct full→empty cut edges on the 8-cycle yield
+              `≥ 2·3^k` bridge boundary).
+            - A new quantitative “separator” lemma based on Cantor rows:
               `boundary_ge_two_pow_of_leftRightSeparator`.
               This proves that any subset of a level-`k` carpet that contains
               every left-face cell and excludes every right-face cell has
-              `boundarySize â‰¥ 2^k` by exhibiting `2^k` disjoint horizontal
+              `boundarySize ≥ 2^k` by exhibiting `2^k` disjoint horizontal
               paths (rows with digits in {0,2} only) and forcing a cut on each.
-              A derived Î½=1/3 inductive closure lemma is now available:
+              A derived ν=1/3 inductive closure lemma is now available:
               `two_blockSeparators_case_one_third`, which shows that if *two*
               distinct top-scale blocks have slices satisfying this separator
-              condition, then the global Î½=1/3 bound follows immediately.
+              condition, then the global ν=1/3 bound follows immediately.
             Endpoint-separation reduction is now also available
             (`bridgeEdgesBetween_subset_boundary_of_endpoint_separation`,
              `heavy_cutsets_of_adjacent_bridge_edge_separation`), so boundary
@@ -3262,17 +3262,16 @@ theorem case_A_implies_no_SCQM :
              `fractal_isoperimetric_of_two_interfaceMismatchFamilies`)
             to use these concrete obligations directly.
             A formal `k=2` counterexample confirms heavy+half alone does
-            not force `|âˆ‚S| â‰¥ 2Â·3^k` in this model.
+            not force `|∂S| ≥ 2·3^k` in this model.
             The same `k=2` witness also refutes forcing the new existential
             canonical edge-separation target from heavy+half alone
             (`heavy_half_not_enough_for_existentialTwoNeighbourBridgeEdgeSeparationWitness_k2`).
             Independent exact optimisation certificates now also exhibit direct
-            low-level counterexamples to the global `|âˆ‚S| â‰¥ |S|^(1/2)` claim
+            low-level counterexamples to the global `|∂S| ≥ |S|^(1/2)` claim
             in this combinatorial formulation.
             This disproof is now also recorded internally as a concrete
             `k=2` witness in `FractalIsoperimetric.lean`
             (`globalCounterexampleK2`, `nu_half_isoperimetric_false`).
-    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -/
+    ═══════════════════════════════════════════════════════════════════════════ -/
 
 end SelfCorrectingQM
-
