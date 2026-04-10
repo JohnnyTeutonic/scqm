@@ -1,4 +1,4 @@
-﻿/-
+/-
   Self-Correcting Quantum Memory: Impossibility Classification
   =============================================================
   
